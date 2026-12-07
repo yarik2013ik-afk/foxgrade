@@ -3,27 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NFT Telegram Gifts</title>
+    <title>FLOX NFT Gifts</title>
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
+
         body {
-            background-color: #0f0f13;
+            background-color: #0b0e14;
             color: #fff;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Montserrat', sans-serif;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            background-image: radial-gradient(circle at top, #1c1c24, #0f0f13);
+            background-image: radial-gradient(circle at 50% 0%, #1e2433, #0b0e14 70%);
             overflow: hidden;
         }
         
         .game-container {
-            background: #1a1a22;
-            border: 1px solid #2a2a35;
+            background: rgba(26, 31, 44, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             padding: 15px;
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(255,255,255,0.05);
             width: 340px;
             height: 600px;
             display: flex;
@@ -32,137 +35,151 @@
             overflow: hidden;
         }
 
-        /* Экраны */
-        .screen { 
-            display: none; 
-            flex-direction: column; 
-            gap: 10px; 
-            height: 100%;
-            width: 100%;
-        }
-        .screen.active { display: flex; }
+        .screen { display: none; flex-direction: column; gap: 10px; height: 100%; width: 100%; }
+        .screen.active { display: flex; animation: fadeIn 0.3s ease; }
 
-        /* Верхняя панель */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ВЕРХНЯЯ ПАНЕЛЬ */
         .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #22222c;
-            padding: 10px 15px;
-            border-radius: 12px;
-            font-weight: bold;
-            font-size: 16px;
+            background: linear-gradient(90deg, #1f2638, #161a26);
+            padding: 12px 18px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 18px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
             flex-shrink: 0;
         }
-        .balance { color: #ffd700; }
+        .balance { color: #00e5ff; text-shadow: 0 0 10px rgba(0, 229, 255, 0.5); }
         .profile-btn {
-            background: #3b82f6;
+            background: rgba(255, 255, 255, 0.1);
             color: white;
             border: none;
-            padding: 8px 12px;
-            border-radius: 8px;
+            padding: 8px 14px;
+            border-radius: 10px;
             cursor: pointer;
             font-size: 12px;
-            font-weight: bold;
+            font-weight: 600;
             transition: 0.2s;
+            backdrop-filter: blur(5px);
         }
+        .profile-btn:hover { background: rgba(255, 255, 255, 0.2); }
         .profile-btn:active { transform: scale(0.95); }
 
-        /* Инвентарь */
+        /* ИНВЕНТАРЬ */
         .inventory-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
-            background: #15151b;
-            padding: 10px;
-            border-radius: 12px;
+            background: rgba(0,0,0,0.2);
+            padding: 12px;
+            border-radius: 16px;
             flex-shrink: 0;
+            min-height: 160px;
+            border: 1px solid rgba(255,255,255,0.05);
         }
         .slot {
-            background: #22222c;
-            border-radius: 10px;
+            background: #151a24;
+            border-radius: 12px;
             aspect-ratio: 1/1;
             display: flex;
             justify-content: center;
             align-items: center;
-            border: 2px dashed #444;
+            border: 2px solid #232a3a;
             cursor: pointer;
             transition: all 0.2s;
             font-size: 35px;
+            position: relative;
+            overflow: hidden;
         }
-        .slot:hover { border-color: #666; }
-
+        .slot:hover { border-color: #3b82f6; background: #1c2333; box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
+        
         /* Панель крафта */
         .craft-panel {
-            background: #22222c;
-            padding: 10px;
-            border-radius: 12px;
-            border: 1px solid #333;
+            background: rgba(26, 31, 44, 0.9);
+            padding: 12px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.05);
             flex-shrink: 0;
         }
         .craft-slots {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
-            margin-top: 5px;
+            margin-top: 8px;
         }
         .craft-slot {
-            background: #15151b;
-            border-radius: 8px;
+            background: #10131b;
+            border-radius: 10px;
             aspect-ratio: 1/1;
             display: flex;
             justify-content: center;
             align-items: center;
-            border: 1px solid #333;
+            border: 1px dashed #334155;
             cursor: pointer;
             font-size: 28px;
+            transition: 0.2s;
         }
+        .craft-slot:hover { border-color: #00e5ff; }
 
-        /* Кнопки */
         .btn {
-            background: #333;
+            background: #1f2638;
             color: white;
             border: none;
-            padding: 14px;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: bold;
+            padding: 15px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
             cursor: pointer;
             width: 100%;
             transition: 0.2s;
-            margin-top: 5px;
+            margin-top: 8px;
             flex-shrink: 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
         .btn:active { transform: scale(0.97); }
-        .btn:disabled { background: #222; color: #555; cursor: not-allowed; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         
-        .btn-buy { background: linear-gradient(90deg, #00b4db, #0083b0); }
-        .btn-craft { background: linear-gradient(90deg, #ff416c, #ff4b2b); }
+        .btn-buy { 
+            background: linear-gradient(90deg, #00b4db, #0083b0); 
+            box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4);
+        }
+        .btn-craft { 
+            background: linear-gradient(90deg, #ff416c, #ff4b2b); 
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
+        }
         
         .chance-info {
-            font-size: 11px;
+            font-size: 12px;
             color: #00e5ff;
             text-align: center;
-            margin-top: 5px;
-            font-weight: bold;
+            margin-top: 8px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
         }
 
-        /* --- 3D КУБИК --- */
+        /* 3D КУБИК */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 15, 19, 0.95);
+            background: rgba(11, 14, 20, 0.95);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 100;
-            perspective: 1000px;
+            perspective: 1200px;
+            backdrop-filter: blur(5px);
         }
         .modal-overlay.active { display: flex; }
 
         .cube-container {
-            width: 150px;
-            height: 150px;
+            width: 140px;
+            height: 140px;
             position: relative;
             transform-style: preserve-3d;
             transition: transform 4s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.5s;
@@ -170,57 +187,59 @@
         
         .cube-face {
             position: absolute;
-            width: 150px;
-            height: 150px;
-            background: #1a1a22;
-            border: 4px solid #00e5ff;
+            width: 140px;
+            height: 140px;
+            background: linear-gradient(135deg, #1f2638, #10131b);
+            border: 2px solid #00e5ff;
             border-radius: 15px;
             display: flex;
             justify-content: center;
             align-items: center;
             backface-visibility: hidden;
-            box-shadow: inset 0 0 30px rgba(0,229,255,0.3);
-            font-size: 70px;
+            box-shadow: inset 0 0 40px rgba(0,229,255,0.2), 0 0 20px rgba(0, 229, 255, 0.2);
+            font-size: 60px;
         }
 
-        .face-front  { transform: rotateY(0deg) translateZ(75px); }
-        .face-back   { transform: rotateY(180deg) translateZ(75px); }
-        .face-right  { transform: rotateY(90deg) translateZ(75px); }
-        .face-left   { transform: rotateY(-90deg) translateZ(75px); }
-        .face-top    { transform: rotateX(90deg) translateZ(75px); }
-        .face-bottom { transform: rotateX(-90deg) translateZ(75px); }
+        .face-front  { transform: rotateY(0deg) translateZ(70px); }
+        .face-back   { transform: rotateY(180deg) translateZ(70px); }
+        .face-right  { transform: rotateY(90deg) translateZ(70px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(70px); }
+        .face-top    { transform: rotateX(90deg) translateZ(70px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(70px); }
 
         .result-popup {
             position: absolute;
-            bottom: 15%;
+            bottom: 20%;
             display: flex;
             flex-direction: column;
             align-items: center;
             opacity: 0;
             transform: scale(0.5);
-            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .result-popup.show { opacity: 1; transform: scale(1); }
         
         .result-emoji {
-            font-size: 100px;
-            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+            font-size: 120px;
+            filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8));
             animation: float 2s infinite ease-in-out;
         }
         .result-text {
-            font-size: 24px;
-            font-weight: bold;
-            color: #ffd700;
-            margin-top: 10px;
-            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+            margin-top: 15px;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            text-transform: uppercase;
+            letter-spacing: 2px;
         }
 
         @keyframes float {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-15px); }
+            50% { transform: translateY(-20px); }
         }
 
-        /* --- ПРОФИЛЬ --- */
+        /* ПРОФИЛЬ */
         .profile-header {
             display: flex;
             align-items: center;
@@ -229,72 +248,73 @@
             flex-shrink: 0;
         }
         .back-btn {
-            background: #333;
+            background: #1f2638;
             border: none;
             color: white;
-            padding: 8px 12px;
-            border-radius: 8px;
+            padding: 10px 14px;
+            border-radius: 10px;
             cursor: pointer;
-            font-weight: bold;
+            font-weight: 800;
+            font-size: 16px;
         }
         .profile-card {
-            background: #22222c;
+            background: linear-gradient(135deg, #1f2638, #161a26);
             padding: 20px;
-            border-radius: 15px;
-            border: 1px solid #333;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.05);
             text-align: center;
             margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
-        .best-emoji { font-size: 60px; margin-bottom: 5px; }
-        .best-name { font-size: 18px; font-weight: bold; }
-        .best-rarity { font-size: 12px; color: #aaa; text-transform: uppercase; }
+        .best-emoji { font-size: 70px; margin-bottom: 5px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.3)); }
+        .best-name { font-size: 20px; font-weight: 800; color: #fff; }
+        .best-rarity { font-size: 12px; color: #aaa; text-transform: uppercase; letter-spacing: 2px; margin-top: 5px; font-weight: 600;}
 
-        /* Розыгрыш */
         .giveaway-section {
-            background: #22222c;
+            background: linear-gradient(135deg, #1f1a11, #16120b);
             padding: 15px;
-            border-radius: 15px;
+            border-radius: 20px;
             border: 1px solid #ffd700;
             text-align: center;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.1);
         }
-        .giveaway-title { color: #ffd700; font-weight: bold; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255,215,0,0.5); }
+        .giveaway-title { color: #ffd700; font-weight: 800; margin-bottom: 10px; text-shadow: 0 0 15px rgba(255,215,0,0.6); text-transform: uppercase; letter-spacing: 1px;}
         .giveaway-visual {
             display: flex;
             justify-content: center;
             gap: 5px;
             flex-wrap: wrap;
             margin-bottom: 15px;
-            opacity: 0.7;
+            opacity: 0.8;
         }
-        .giveaway-visual span { font-size: 30px; animation: float 3s infinite ease-in-out; }
+        .giveaway-visual span { font-size: 35px; animation: float 3s infinite ease-in-out; }
         .giveaway-visual span:nth-child(2n) { animation-delay: 0.5s; }
         .giveaway-visual span:nth-child(3n) { animation-delay: 1s; }
         
         .btn-giveaway {
             background: linear-gradient(90deg, #ffd700, #ff8c00);
             color: #000;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
         }
     </style>
 </head>
 <body>
 
 <div class="game-container">
-    <!-- ГЛАВНЫЙ ЭКРАН -->
     <div class="screen active" id="mainScreen">
         <div class="top-bar">
-            <span>Баланс: <span class="balance" id="coinCount">500</span> 🪙</span>
+            <span>Баланс: <span class="balance" id="coinCount">500</span> FLOX 💠</span>
             <button class="profile-btn" onclick="switchScreen('profileScreen')">👤 Профиль</button>
         </div>
 
-        <!-- ИНВЕНТАРЬ -->
         <div class="inventory-grid" id="inventoryGrid"></div>
 
         <div class="craft-panel">
-            <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px;">Клади от 1 до 4 подарков в крафт</div>
+            <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px; font-weight: 600;">Клади от 1 до 4 подарков в крафт</div>
             <div class="craft-slots" id="craftSlots">
                 <div class="craft-slot" id="cs-0"></div>
                 <div class="craft-slot" id="cs-1"></div>
@@ -304,11 +324,10 @@
             <div class="chance-info" id="chanceInfo">Шанс: 0%</div>
         </div>
 
-        <button class="btn btn-buy" id="buyBtn">Купить Мишку (10 🪙)</button>
+        <button class="btn btn-buy" id="buyBtn">Купить Тедди (10 FLOX 💠)</button>
         <button class="btn btn-craft" id="craftBtn" disabled>Крафтить</button>
     </div>
 
-    <!-- ЭКРАН ПРОФИЛЯ -->
     <div class="screen" id="profileScreen">
         <div class="profile-header">
             <button class="back-btn" onclick="switchScreen('mainScreen')">← Назад</button>
@@ -317,8 +336,8 @@
 
         <div class="profile-card">
             <div style="font-size: 14px; color: #aaa; margin-bottom: 10px;">Баланс</div>
-            <div style="font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 15px;">
-                <span id="profileCoinCount">500</span> 🪙
+            <div style="font-size: 28px; color: #00e5ff; font-weight: 800; margin-bottom: 15px; text-shadow: 0 0 10px rgba(0,229,255,0.5);">
+                <span id="profileCoinCount">500</span> FLOX 💠
             </div>
             
             <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">Лучший дроп:</div>
@@ -339,7 +358,6 @@
     </div>
 </div>
 
-<!-- МОДАЛКА КУБИКА -->
 <div class="modal-overlay" id="cubeModal">
     <div class="cube-container" id="cube">
         <div class="cube-face face-front"></div>
@@ -356,30 +374,29 @@
 </div>
 
 <script>
-    // --- СПИСОК ВСЕХ NFT ПОДАРКОВ ---
+    // --- СПИСОК ВСЕХ NFT ПОДАРКОВ (СТИКЕРНЫЕ ИМЕНА) ---
     const ITEMS = {
-        bear:     { name: "Мишка",      emoji: "🧸", rarity: 1, rarityName: "Обычный" },
-        rose:     { name: "Роза",       emoji: "🌹", rarity: 2, rarityName: "Необычный" },
-        ring:     { name: "Кольцо",     emoji: "💍", rarity: 3, rarityName: "Редкий" },
-        icecream: { name: "Мороженое",  emoji: "🍦", rarity: 4, rarityName: "Эпический" },
-        football: { name: "Футболист",  emoji: "🏈", rarity: 5, rarityName: "Легендарный" },
-        hogo:     { name: "Хого",       emoji: "🍲", rarity: 6, rarityName: "Мифический" }
+        teddy:    { name: "Тедди",      emoji: "🧸", rarity: 1, rarityName: "Обычный", color: "#aaa" },
+        velvet:   { name: "Бархат",     emoji: "🌹", rarity: 2, rarityName: "Необычный", color: "#00ff88" },
+        crystal:  { name: "Кристалл",   emoji: "💍", rarity: 3, rarityName: "Редкий", color: "#00e5ff" },
+        ice:      { name: "Айс",        emoji: "🍦", rarity: 4, rarityName: "Эпический", color: "#b500ff" },
+        champ:    { name: "Чемпион",    emoji: "🏈", rarity: 5, rarityName: "Легендарный", color: "#ffd700" },
+        hogo:     { name: "Хого",       emoji: "🍲", rarity: 6, rarityName: "Мифический", color: "#ff0000" }
     };
 
     const COST_PER_BEAR = 10;
     const START_SCORE = 500;
-    const GIVEAWAY_COOLDOWN = 5 * 60 * 1000; // 5 минут
+    const GIVEAWAY_COOLDOWN = 5 * 60 * 1000;
     
     // --- ЗАГРУЗКА СОХРАНЕНИЙ ---
-    let score = parseInt(localStorage.getItem('nft_score')) || START_SCORE;
-    let inventory = JSON.parse(localStorage.getItem('nft_inv')) || [null, null, null, null, null, null, null, null];
-    let bestDrop = localStorage.getItem('nft_best') || null;
-    let lastGiveawayTime = parseInt(localStorage.getItem('nft_giveaway')) || 0;
+    let score = parseInt(localStorage.getItem('flox_score')) || START_SCORE;
+    let inventory = JSON.parse(localStorage.getItem('flox_inv')) || [null, null, null, null, null, null, null, null];
+    let bestDrop = localStorage.getItem('flox_best') || null;
+    let lastGiveawayTime = parseInt(localStorage.getItem('flox_giveaway')) || 0;
     
     let craftSlots = [null, null, null, null];
     let isAnimating = false;
 
-    // DOM Элементы
     const coinCount = document.getElementById('coinCount');
     const profileCoinCount = document.getElementById('profileCoinCount');
     const inventoryGrid = document.getElementById('inventoryGrid');
@@ -396,15 +413,9 @@
     // --- ЗВУКИ (Web Audio API) ---
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     let audioCtx;
-
-    // Инициализация звука при первом клике (иначе браузер заблокирует)
     function initAudio() {
-        if (!audioCtx) {
-            audioCtx = new AudioContext();
-        }
-        if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-        }
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
     }
     document.body.addEventListener('click', initAudio, { once: true });
 
@@ -415,30 +426,32 @@
         osc.connect(gainNode);
         gainNode.connect(audioCtx.destination);
 
+        const now = audioCtx.currentTime;
+
         if (type === 'click') {
-            osc.type = 'sine'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+            osc.type = 'sine'; osc.frequency.setValueAtTime(600, now);
+            gainNode.gain.setValueAtTime(0.1, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+            osc.start(now); osc.stop(now + 0.08);
         } else if (type === 'spin') {
-            osc.type = 'triangle'; osc.frequency.setValueAtTime(200, audioCtx.currentTime);
-            osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 1);
-            gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
-            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
-            osc.start(); osc.stop(audioCtx.currentTime + 1);
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now);
+            osc.frequency.linearRampToValueAtTime(800, now + 0.8);
+            gainNode.gain.setValueAtTime(0.05, now);
+            gainNode.gain.linearRampToValueAtTime(0, now + 0.8);
+            osc.start(now); osc.stop(now + 0.8);
         } else if (type === 'win') {
-            osc.type = 'square'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-            osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.1);
-            osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.2);
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+            osc.type = 'square'; osc.frequency.setValueAtTime(400, now);
+            osc.frequency.setValueAtTime(600, now + 0.1);
+            osc.frequency.setValueAtTime(900, now + 0.2);
+            gainNode.gain.setValueAtTime(0.08, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+            osc.start(now); osc.stop(now + 0.5);
         } else if (type === 'lose') {
-            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
-            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, now);
+            osc.frequency.linearRampToValueAtTime(50, now + 0.4);
+            gainNode.gain.setValueAtTime(0.08, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+            osc.start(now); osc.stop(now + 0.4);
         }
     }
 
@@ -458,6 +471,11 @@
             slot.className = 'slot';
             if (inventory[i]) {
                 slot.textContent = ITEMS[inventory[i]].emoji;
+                // Добавляем свечение в зависимости от редкости
+                const item = ITEMS[inventory[i]];
+                if(item.rarity >= 4) slot.style.borderColor = item.color;
+                if(item.rarity >= 4) slot.style.boxShadow = `inset 0 0 15px ${item.color}40`;
+                
                 slot.onclick = () => selectItemForCraft(i);
             }
             inventoryGrid.appendChild(slot);
@@ -508,62 +526,4 @@
 
         playSound('click');
         inventory[freeInvIndex] = itemKey;
-        craftSlots[craftIndex] = null;
-        updateUI();
-    }
-
-    // --- ПОКУПКА ---
-    buyBtn.onclick = () => {
-        if (isAnimating) return;
-        if (score < COST_PER_BEAR) return alert("Недостаточно монет!");
         
-        const freeInvIndex = inventory.indexOf(null);
-        if (freeInvIndex === -1) return alert("Инвентарь полон!");
-
-        playSound('click');
-        score -= COST_PER_BEAR;
-        inventory[freeInvIndex] = 'bear';
-        saveProgress();
-        updateUI();
-    };
-
-    // --- КРАФТ ---
-    craftBtn.onclick = () => {
-        if (isAnimating) return;
-        
-        const itemsInCraft = craftSlots.filter(slot => slot !== null);
-        if (itemsInCraft.length === 0) return;
-
-        isAnimating = true;
-        playSound('spin');
-
-        const successChance = itemsInCraft.length * 22;
-        const isSuccess = Math.random() * 100 < successChance;
-
-        let highestRarity = 0;
-        itemsInCraft.forEach(key => {
-            if (ITEMS[key].rarity > highestRarity) highestRarity = ITEMS[key].rarity;
-        });
-
-        let droppedItemKey = null;
-        
-        if (isSuccess) {
-            if (highestRarity < 6) {
-                for (const key in ITEMS) {
-                    if (ITEMS[key].rarity === highestRarity + 1) {
-                        droppedItemKey = key;
-                        break;
-                    }
-                }
-            } else {
-                for (const key in ITEMS) {
-                    if (ITEMS[key].rarity === highestRarity) {
-                        droppedItemKey = key;
-                        break;
-                    }
-                }
-            }
-        }
-
-        craftSlots = [null, null, null, null];
-        save

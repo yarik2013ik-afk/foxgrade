@@ -25,15 +25,21 @@
             border-radius: 20px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.8);
             width: 340px;
+            height: 600px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
             position: relative;
-            min-height: 600px;
+            overflow: hidden;
         }
 
-        /* --- ГЛАВНЫЙ ЭКРАН --- */
-        .screen { display: none; flex-direction: column; gap: 10px; height: 100%; }
+        /* Экраны */
+        .screen { 
+            display: none; 
+            flex-direction: column; 
+            gap: 10px; 
+            height: 100%;
+            width: 100%;
+        }
         .screen.active { display: flex; }
 
         /* Верхняя панель */
@@ -46,6 +52,7 @@
             border-radius: 12px;
             font-weight: bold;
             font-size: 16px;
+            flex-shrink: 0;
         }
         .balance { color: #ffd700; }
         .profile-btn {
@@ -61,7 +68,7 @@
         }
         .profile-btn:active { transform: scale(0.95); }
 
-        /* Инвентарь (8 слотов) */
+        /* Инвентарь */
         .inventory-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -69,6 +76,7 @@
             background: #15151b;
             padding: 10px;
             border-radius: 12px;
+            flex-shrink: 0;
         }
         .slot {
             background: #22222c;
@@ -90,6 +98,7 @@
             padding: 10px;
             border-radius: 12px;
             border: 1px solid #333;
+            flex-shrink: 0;
         }
         .craft-slots {
             display: grid;
@@ -122,13 +131,14 @@
             width: 100%;
             transition: 0.2s;
             margin-top: 5px;
+            flex-shrink: 0;
         }
         .btn:active { transform: scale(0.97); }
         .btn:disabled { background: #222; color: #555; cursor: not-allowed; }
+        
         .btn-buy { background: linear-gradient(90deg, #00b4db, #0083b0); }
         .btn-craft { background: linear-gradient(90deg, #ff416c, #ff4b2b); }
         
-        /* Инфо о шансах */
         .chance-info {
             font-size: 11px;
             color: #00e5ff;
@@ -173,7 +183,6 @@
             font-size: 70px;
         }
 
-        /* Позиции граней куба */
         .face-front  { transform: rotateY(0deg) translateZ(75px); }
         .face-back   { transform: rotateY(180deg) translateZ(75px); }
         .face-right  { transform: rotateY(90deg) translateZ(75px); }
@@ -181,7 +190,6 @@
         .face-top    { transform: rotateX(90deg) translateZ(75px); }
         .face-bottom { transform: rotateX(-90deg) translateZ(75px); }
 
-        /* Результат */
         .result-popup {
             position: absolute;
             bottom: 15%;
@@ -192,10 +200,8 @@
             transform: scale(0.5);
             transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
-        .result-popup.show {
-            opacity: 1;
-            transform: scale(1);
-        }
+        .result-popup.show { opacity: 1; transform: scale(1); }
+        
         .result-emoji {
             font-size: 100px;
             filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
@@ -220,6 +226,7 @@
             align-items: center;
             gap: 10px;
             margin-bottom: 15px;
+            flex-shrink: 0;
         }
         .back-btn {
             background: #333;
@@ -283,6 +290,7 @@
             <button class="profile-btn" onclick="switchScreen('profileScreen')">👤 Профиль</button>
         </div>
 
+        <!-- ИНВЕНТАРЬ -->
         <div class="inventory-grid" id="inventoryGrid"></div>
 
         <div class="craft-panel">
@@ -319,7 +327,6 @@
             <div class="best-rarity" id="bestDropRarity"></div>
         </div>
 
-        <!-- Розыгрыш -->
         <div class="giveaway-section">
             <div>
                 <div class="giveaway-title">🎁 ЕЖЕДНЕВНЫЙ РОЗЫГРЫШ 🎁</div>
@@ -373,8 +380,6 @@
     let isAnimating = false;
 
     // DOM Элементы
-    const mainScreen = document.getElementById('mainScreen');
-    const profileScreen = document.getElementById('profileScreen');
     const coinCount = document.getElementById('coinCount');
     const profileCoinCount = document.getElementById('profileCoinCount');
     const inventoryGrid = document.getElementById('inventoryGrid');
@@ -390,10 +395,21 @@
 
     // --- ЗВУКИ (Web Audio API) ---
     const AudioContext = window.AudioContext || window.webkitAudioContext;
-    const audioCtx = new AudioContext();
+    let audioCtx;
+
+    // Инициализация звука при первом клике (иначе браузер заблокирует)
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    }
+    document.body.addEventListener('click', initAudio, { once: true });
 
     function playSound(type) {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!audioCtx) return;
         const osc = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
         osc.connect(gainNode);
@@ -462,7 +478,6 @@
             }
         }
         
-        // Обновляем шанс и кнопку
         const chance = count * 22;
         chanceInfo.textContent = `Шанс успеха: ${chance}%`;
         craftBtn.disabled = count === 0;
@@ -522,11 +537,9 @@
         isAnimating = true;
         playSound('spin');
 
-        // Шанс успеха (22% за каждый предмет)
         const successChance = itemsInCraft.length * 22;
         const isSuccess = Math.random() * 100 < successChance;
 
-        // Ищем самый редкий предмет в крафте
         let highestRarity = 0;
         itemsInCraft.forEach(key => {
             if (ITEMS[key].rarity > highestRarity) highestRarity = ITEMS[key].rarity;
@@ -535,7 +548,6 @@
         let droppedItemKey = null;
         
         if (isSuccess) {
-            // Если успех, ищем следующий уровень
             if (highestRarity < 6) {
                 for (const key in ITEMS) {
                     if (ITEMS[key].rarity === highestRarity + 1) {
@@ -544,7 +556,6 @@
                     }
                 }
             } else {
-                // Если уже максимальный уровень, возвращаем его же
                 for (const key in ITEMS) {
                     if (ITEMS[key].rarity === highestRarity) {
                         droppedItemKey = key;
@@ -554,6 +565,5 @@
             }
         }
 
-        // Очищаем крафт
         craftSlots = [null, null, null, null];
-  
+        save

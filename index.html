@@ -52,7 +52,9 @@
             cursor: pointer;
             font-size: 12px;
             font-weight: bold;
+            transition: 0.2s;
         }
+        .profile-btn:active { transform: scale(0.95); }
 
         /* Инвентарь (8 слотов) */
         .inventory-grid {
@@ -73,9 +75,9 @@
             border: 2px dashed #444;
             cursor: pointer;
             transition: all 0.2s;
+            font-size: 35px;
         }
         .slot:hover { border-color: #666; }
-        .slot img { width: 85%; height: 85%; object-fit: contain; pointer-events: none; }
 
         /* Панель крафта */
         .craft-panel {
@@ -99,11 +101,12 @@
             align-items: center;
             border: 1px solid #333;
             cursor: pointer;
+            font-size: 28px;
         }
-        .craft-slot img { width: 80%; height: 80%; object-fit: contain; }
 
-        .btn-craft {
-            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+        /* Кнопки */
+        .btn {
+            background: #333;
             color: white;
             border: none;
             padding: 14px;
@@ -115,92 +118,88 @@
             transition: 0.2s;
             margin-top: 5px;
         }
-        .btn-craft:active { transform: scale(0.97); }
-        .btn-craft:disabled { background: #333; color: #777; cursor: not-allowed; }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { background: #222; color: #555; cursor: not-allowed; }
+        
+        .btn-buy { background: linear-gradient(90deg, #00b4db, #0083b0); }
+        .btn-craft { background: linear-gradient(90deg, #ff416c, #ff4b2b); }
 
-        /* --- КРАСИВАЯ РУЛЕТКА (CS:GO STYLE) --- */
-        .roulette-modal {
+        /* --- 3D КУБИК --- */
+        .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
             background: rgba(15, 15, 19, 0.95);
             display: none;
-            flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 100;
+            perspective: 1000px;
         }
-        .roulette-modal.active { display: flex; }
-        
-        .roulette-container {
-            width: 100%;
-            height: 120px;
-            background: #22222c;
-            border-top: 3px solid #00e5ff;
-            border-bottom: 3px solid #00e5ff;
+        .modal-overlay.active { display: flex; }
+
+        .cube-container {
+            width: 150px;
+            height: 150px;
             position: relative;
-            overflow: hidden;
-            box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+            transform-style: preserve-3d;
+            transition: transform 3s cubic-bezier(0.2, 1, 0.3, 1);
         }
-
-        /* Стрелочка по центру */
-        .arrow {
+        
+        .cube-face {
             position: absolute;
-            top: -5px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0; 
-            height: 0; 
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-top: 20px solid #ff416c;
-            z-index: 10;
-        }
-
-        .roulette-track {
-            display: flex;
-            position: absolute;
-            left: 0;
-            top: 0;
-            height: 100%;
-            transition: transform 4s cubic-bezier(0.1, 0.8, 0.1, 1);
-        }
-
-        .roulette-item {
-            width: 100px;
-            height: 100%;
-            flex-shrink: 0;
+            width: 150px;
+            height: 150px;
+            background: #1a1a22;
+            border: 4px solid #00e5ff;
+            border-radius: 15px;
             display: flex;
             justify-content: center;
             align-items: center;
-            border-right: 1px solid #333;
-            background: #1a1a22;
-        }
-        .roulette-item img {
-            width: 80%;
-            height: 80%;
-            object-fit: contain;
+            backface-visibility: hidden;
+            box-shadow: inset 0 0 30px rgba(0,229,255,0.3);
+            font-size: 70px;
         }
 
-        /* Подсветка редкости в рулетке */
-        .rarity-1 { border-bottom: 4px solid #aaa; }
-        .rarity-2 { border-bottom: 4px solid #00ff88; }
-        .rarity-3 { border-bottom: 4px solid #00e5ff; }
-        .rarity-4 { border-bottom: 4px solid #b500ff; }
-        .rarity-5 { border-bottom: 4px solid #ffd700; }
-        .rarity-6 { border-bottom: 4px solid #ff0000; }
+        /* Позиции граней куба */
+        .face-front  { transform: rotateY(0deg) translateZ(75px); }
+        .face-back   { transform: rotateY(180deg) translateZ(75px); }
+        .face-right  { transform: rotateY(90deg) translateZ(75px); }
+        .face-left   { transform: rotateY(-90deg) translateZ(75px); }
+        .face-top    { transform: rotateX(90deg) translateZ(75px); }
+        .face-bottom { transform: rotateX(-90deg) translateZ(75px); }
 
-        .result-text {
+        /* Результат */
+        .result-popup {
             position: absolute;
             bottom: 20%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .result-popup.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .result-emoji {
+            font-size: 100px;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.8));
+            animation: float 2s infinite ease-in-out;
+        }
+        .result-text {
             font-size: 24px;
             font-weight: bold;
-            text-align: center;
-            width: 100%;
-            opacity: 0;
-            transition: opacity 0.5s;
-            text-shadow: 0 0 10px rgba(0,0,0,0.8);
+            color: #ffd700;
+            margin-top: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
         }
-        .result-text.show { opacity: 1; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
 
         /* Окно профиля */
         .profile-modal {
@@ -220,25 +219,48 @@
             border: 1px solid #00e5ff;
             text-align: center;
             width: 280px;
+            box-shadow: 0 10px 40px rgba(0, 229, 255, 0.2);
         }
-        .profile-card h2 { margin-top: 0; color: #00e5ff; }
+        .profile-card h2 { margin-top: 0; color: #00e5ff; text-transform: uppercase; letter-spacing: 2px;}
         .profile-card .best-item-box {
             background: #15151b;
-            padding: 15px;
+            padding: 20px;
             border-radius: 12px;
             margin: 15px 0;
             border: 1px solid #333;
+            position: relative;
+            overflow: hidden;
+        }
+        .best-emoji {
+            font-size: 80px;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
+            animation: float 2s infinite ease-in-out;
+        }
+        .best-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            margin-top: 10px;
+        }
+        .best-rarity {
+            font-size: 12px;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
         }
         .close-btn {
             background: #ff416c;
             color: white;
             border: none;
-            padding: 10px 20px;
+            padding: 12px;
             border-radius: 10px;
             font-weight: bold;
             cursor: pointer;
             width: 100%;
+            transition: 0.2s;
         }
+        .close-btn:active { transform: scale(0.95); }
     </style>
 </head>
 <body>
@@ -246,7 +268,7 @@
 <div class="game-container">
     <!-- Верхняя панель -->
     <div class="top-bar">
-        <span>Баланс: <span class="balance" id="coinCount">1000</span> 🪙</span>
+        <span>Баланс: <span class="balance" id="coinCount">500</span> 🪙</span>
         <button class="profile-btn" onclick="openProfile()">👤 Профиль</button>
     </div>
 
@@ -255,7 +277,7 @@
 
     <!-- Панель крафта -->
     <div class="craft-panel">
-        <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px;">Нажми на подарок, чтобы положить в крафт</div>
+        <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px;">Положи 4 подарка, чтобы скрафтить</div>
         <div class="craft-slots" id="craftSlots">
             <div class="craft-slot" id="cs-0"></div>
             <div class="craft-slot" id="cs-1"></div>
@@ -264,18 +286,25 @@
         </div>
     </div>
 
-    <!-- Кнопка и шансы -->
-    <div style="font-size: 11px; color: #888; text-align: center;">Шансы: 🧸50% | 🌹25% | 💍15% | 🍦7% | 🏈2.5% | 🍲0.5%</div>
-    <button class="btn-craft" id="craftBtn">Крафтить (10 🪙)</button>
+    <!-- Кнопки -->
+    <button class="btn btn-buy" id="buyBtn">Купить Мишку (10 🪙)</button>
+    <button class="btn btn-craft" id="craftBtn">Крафтить (Бесплатно)</button>
 </div>
 
-<!-- МОДАЛКА РУЛЕТКИ -->
-<div class="roulette-modal" id="rouletteModal">
-    <div class="arrow"></div>
-    <div class="roulette-container">
-        <div class="roulette-track" id="rouletteTrack"></div>
+<!-- МОДАЛКА КУБИКА -->
+<div class="modal-overlay" id="cubeModal">
+    <div class="cube-container" id="cube">
+        <div class="cube-face face-front" id="f-front"></div>
+        <div class="cube-face face-back" id="f-back"></div>
+        <div class="cube-face face-right" id="f-right"></div>
+        <div class="cube-face face-left" id="f-left"></div>
+        <div class="cube-face face-top" id="f-top"></div>
+        <div class="cube-face face-bottom" id="f-bottom"></div>
     </div>
-    <div class="result-text" id="resultText"></div>
+    <div class="result-popup" id="resultPopup">
+        <div class="result-emoji" id="resEmoji"></div>
+        <div class="result-text" id="resName"></div>
+    </div>
 </div>
 
 <!-- МОДАЛКА ПРОФИЛЯ -->
@@ -284,38 +313,47 @@
         <h2>Твой Профиль</h2>
         <div class="best-item-box">
             <div style="font-size: 14px; color: #aaa; margin-bottom: 10px;">Лучший дроп:</div>
-            <div id="bestDropImg" style="font-size: 50px;">🤷‍♂️</div>
-            <div id="bestDropName" style="font-weight: bold; margin-top: 10px;">Пока ничего нет</div>
+            <div class="best-emoji" id="bestDropEmoji">🤷‍♂️</div>
+            <div class="best-name" id="bestDropName">Пока ничего нет</div>
+            <div class="best-rarity" id="bestDropRarity"></div>
         </div>
         <button class="close-btn" onclick="closeProfile()">Закрыть</button>
     </div>
 </div>
 
 <script>
-    // --- СПИСОК ВСЕХ NFT ПОДАРКОВ ---
-    // ВАЖНО: Загрузи эти картинки в свой репозиторий GitHub!
+    // --- СПИСОК ВСЕХ NFT ПОДАРКОВ (ПО РЕДКОСТИ) ---
     const ITEMS = {
-        bear:     { name: "Мишка",      img: "bear.png",     rarity: 1, chance: 50 },
-        rose:     { name: "Роза",       img: "rose.png",     rarity: 2, chance: 25 },
-        ring:     { name: "Кольцо",     img: "ring.png",     rarity: 3, chance: 15 },
-        icecream: { name: "Мороженое",  img: "icecream.png", rarity: 4, chance: 7 },
-        football: { name: "Футболист",  img: "football.png", rarity: 5, chance: 2.5 },
-        hogo:     { name: "Хого",       img: "hogo.png",     rarity: 6, chance: 0.5 }
+        bear:     { name: "Мишка",      emoji: "🧸", rarity: 1, rarityName: "Обычный" },
+        rose:     { name: "Роза",       emoji: "🌹", rarity: 2, rarityName: "Необычный" },
+        ring:     { name: "Кольцо",     emoji: "💍", rarity: 3, rarityName: "Редкий" },
+        icecream: { name: "Мороженое",  emoji: "🍦", rarity: 4, rarityName: "Эпический" },
+        football: { name: "Футболист",  emoji: "🏈", rarity: 5, rarityName: "Легендарный" },
+        hogo:     { name: "Хого",       emoji: "🍲", rarity: 6, rarityName: "Мифический" }
     };
 
-    let score = 1000;
-    // Стартовые предметы для теста
-    let inventory = ['bear', 'bear', 'rose', 'rose', null, null, null, null];
+    const COST_PER_BEAR = 10;
+    const START_SCORE = 500;
+    
+    // --- ЗАГРУЗКА СОХРАНЕНИЙ ---
+    let score = parseInt(localStorage.getItem('nft_score'));
+    if (isNaN(score)) score = START_SCORE; // Если первый раз, даем 500
+
+    let inventory = JSON.parse(localStorage.getItem('nft_inv')) || [null, null, null, null, null, null, null, null];
+    let bestDrop = localStorage.getItem('nft_best') || null;
+    
     let craftSlots = [null, null, null, null];
-    let bestDrop = null;
     let isAnimating = false;
 
     const coinCount = document.getElementById('coinCount');
     const inventoryGrid = document.getElementById('inventoryGrid');
     const craftBtn = document.getElementById('craftBtn');
-    const rouletteModal = document.getElementById('rouletteModal');
-    const rouletteTrack = document.getElementById('rouletteTrack');
-    const resultText = document.getElementById('resultText');
+    const buyBtn = document.getElementById('buyBtn');
+    const cubeModal = document.getElementById('cubeModal');
+    const cube = document.getElementById('cube');
+    const resultPopup = document.getElementById('resultPopup');
+    const resEmoji = document.getElementById('resEmoji');
+    const resName = document.getElementById('resName');
 
     // Отрисовка инвентаря
     function renderInventory() {
@@ -324,9 +362,7 @@
             const slot = document.createElement('div');
             slot.className = 'slot';
             if (inventory[i]) {
-                const img = document.createElement('img');
-                img.src = ITEMS[inventory[i]].img;
-                slot.appendChild(img);
+                slot.textContent = ITEMS[inventory[i]].emoji;
                 slot.onclick = () => selectItemForCraft(i);
             }
             inventoryGrid.appendChild(slot);
@@ -339,9 +375,7 @@
             const slot = document.getElementById(`cs-${i}`);
             slot.innerHTML = '';
             if (craftSlots[i]) {
-                const img = document.createElement('img');
-                img.src = ITEMS[craftSlots[i]].img;
-                slot.appendChild(img);
+                slot.textContent = ITEMS[craftSlots[i]].emoji;
                 slot.onclick = () => removeFromCraft(i);
             } else {
                 slot.onclick = null;
@@ -375,99 +409,111 @@
         updateUI();
     }
 
-    // Логика крафта
+    // Покупка мишки
+    buyBtn.onclick = () => {
+        if (isAnimating) return;
+        if (score < COST_PER_BEAR) {
+            alert("Недостаточно монет для покупки мишки!");
+            return;
+        }
+
+        // Проверяем, есть ли место в инвентаре
+        const freeInvIndex = inventory.indexOf(null);
+        if (freeInvIndex === -1) {
+            alert("Инвентарь полон! Скрафти или освободи место.");
+            return;
+        }
+
+        score -= COST_PER_BEAR;
+        inventory[freeInvIndex] = 'bear';
+        saveProgress();
+        updateUI();
+    };
+
+    // Логика крафта (бесплатно)
     craftBtn.onclick = () => {
         if (isAnimating) return;
         
         const itemsInCraft = craftSlots.filter(slot => slot !== null);
-        if (itemsInCraft.length === 0) {
-            alert("Положи хотя бы один подарок в крафт!");
+        
+        // ЖЕСТКОЕ ПРАВИЛО: Нужно положить РОВНО 4 предмета
+        if (itemsInCraft.length < 4) {
+            alert("Нужно положить ровно 4 подарка в крафт!");
             return;
         }
 
-        if (score < 10) {
-            alert("Недостаточно монет!");
-            return;
-        }
-
-        score -= 10;
-        updateUI();
         isAnimating = true;
 
-        // Очищаем крафт
-        craftSlots = [null, null, null, null];
+        // Ищем самый редкий предмет из тех, что положили
+        let highestRarity = 0;
+        itemsInCraft.forEach(key => {
+            if (ITEMS[key].rarity > highestRarity) {
+                highestRarity = ITEMS[key].rarity;
+            }
+        });
 
-        // Определяем выигрыш
-        const roll = Math.random() * 100;
-        let droppedItemKey = 'bear'; // По умолчанию
-        let currentChance = 0;
-
-        for (const key in ITEMS) {
-            currentChance += ITEMS[key].chance;
-            if (roll <= currentChance) {
-                droppedItemKey = key;
-                break;
+        // Логика прокачки (50 на 50)
+        let droppedItemKey = itemsInCraft[0];
+        
+        if (Math.random() < 0.5 && highestRarity < 6) { 
+            for (const key in ITEMS) {
+                if (ITEMS[key].rarity === highestRarity + 1) {
+                    droppedItemKey = key;
+                    break;
+                }
+            }
+        } else {
+            for (const key in ITEMS) {
+                if (ITEMS[key].rarity === highestRarity) {
+                    droppedItemKey = key;
+                    break;
+                }
             }
         }
 
-        // Запускаем рулетку
-        startRoulette(droppedItemKey);
+        // Очищаем крафт
+        craftSlots = [null, null, null, null];
+        saveProgress();
+
+        // Запускаем анимацию кубика
+        animateCube(droppedItemKey);
     };
 
-    function startRoulette(winningItemKey) {
-        rouletteModal.classList.add('active');
-        resultText.classList.remove('show');
-        resultText.textContent = '';
-
-        // Генерируем 50 случайных предметов для рулетки
-        let trackHTML = '';
-        const itemKeys = Object.keys(ITEMS);
-        
-        for (let i = 0; i < 50; i++) {
-            const randomKey = itemKeys[Math.floor(Math.random() * itemKeys.length)];
-            const item = ITEMS[randomKey];
-            trackHTML += `
-                <div class="roulette-item rarity-${item.rarity}">
-                    <img src="${item.img}">
-                </div>
-            `;
-        }
-
-        // Вставляем выигрышный предмет ровно на 45-ю позицию
+    function animateCube(winningItemKey) {
         const winningItem = ITEMS[winningItemKey];
-        const winningHTML = `
-            <div class="roulette-item rarity-${winningItem.rarity}" id="winning-item">
-                <img src="${winningItem.img}">
-            </div>
-        `;
         
-        // Разбиваем строку, чтобы вставить победителя
-        const parts = trackHTML.split('</div>');
-        parts.splice(45, 0, winningHTML);
-        rouletteTrack.innerHTML = parts.join('</div>');
+        cubeModal.classList.add('active');
+        resultPopup.classList.remove('show');
+        
+        // Заполняем грани кубика символом победителя
+        const faces = ['f-front', 'f-back', 'f-right', 'f-left', 'f-top', 'f-bottom'];
+        faces.forEach(face => {
+            document.getElementById(face).textContent = winningItem.emoji;
+        });
 
-        // Сброс позиции
-        rouletteTrack.style.transition = 'none';
-        rouletteTrack.style.transform = 'translateX(0px)';
+        // Сброс поворота
+        cube.style.transition = 'none';
+        cube.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        cube.style.opacity = '1';
 
-        // Запуск анимации
+        // Запуск вращения
         setTimeout(() => {
-            // Ширина одного элемента 100px + бордер 1px = 101px
-            // Нам нужно сдвинуть так, чтобы 45-й элемент оказался по центру (в области стрелки)
-            // Центр экрана минус половина ширины элемента
-            const itemWidth = 101;
-            const targetIndex = 45;
-            const screenCenter = window.innerWidth / 2;
-            const offset = (targetIndex * itemWidth) - screenCenter + (itemWidth / 2) + (Math.random() * 40 - 20); // +-20px рандома для реалистичности
+            cube.style.transition = 'transform 3s cubic-bezier(0.2, 1, 0.3, 1)';
+            
+            // Случайное вращение
+            const randomX = 720 + Math.floor(Math.random() * 360);
+            const randomY = 720 + Math.floor(Math.random() * 360);
+            cube.style.transform = `rotateX(${randomX}deg) rotateY(${randomY}deg)`;
 
-            rouletteTrack.style.transition = 'transform 4s cubic-bezier(0.1, 0.8, 0.1, 1)';
-            rouletteTrack.style.transform = `translateX(-${offset}px)`;
-
-            // Через 4 секунды показываем результат
+            // Показ результата через 3 секунды
             setTimeout(() => {
-                resultText.innerHTML = `ВЫПАЛО:<br><span style="color: #00ff88; font-size: 32px;">${winningItem.name}</span>`;
-                resultText.classList.add('show');
+                cube.style.transition = 'opacity 0.5s';
+                cube.style.opacity = '0';
                 
+                resEmoji.textContent = winningItem.emoji;
+                resName.textContent = winningItem.name;
+                resultPopup.classList.add('show');
+
                 // Добавляем в инвентарь
                 const freeInvIndex = inventory.indexOf(null);
                 if (freeInvIndex !== -1) {
@@ -478,29 +524,38 @@
                     bestDrop = winningItemKey;
                 }
 
-                // Закрываем через 2 секунды
+                saveProgress();
+                updateUI();
+
+                // Закрываем окно через 2 секунды
                 setTimeout(() => {
-                    rouletteModal.classList.remove('active');
+                    cubeModal.classList.remove('active');
                     isAnimating = false;
-                    updateUI();
                 }, 2000);
 
-            }, 4000); // Время анимации
+            }, 3000);
         }, 50);
     }
 
     // Профиль
     function openProfile() {
         const modal = document.getElementById('profileModal');
-        const imgContainer = document.getElementById('bestDropImg');
+        const emojiContainer = document.getElementById('bestDropEmoji');
         const nameContainer = document.getElementById('bestDropName');
+        const rarityContainer = document.getElementById('bestDropRarity');
 
         if (bestDrop) {
-            imgContainer.innerHTML = `<img src="${ITEMS[bestDrop].img}" style="width: 100px; height: 100px; object-fit: contain;">`;
+            emojiContainer.textContent = ITEMS[bestDrop].emoji;
             nameContainer.textContent = ITEMS[bestDrop].name;
+            rarityContainer.textContent = ITEMS[bestDrop].rarityName;
+            // Красим текст редкости
+            if(ITEMS[bestDrop].rarity >= 5) rarityContainer.style.color = '#ffd700';
+            else if(ITEMS[bestDrop].rarity >= 3) rarityContainer.style.color = '#00e5ff';
+            else rarityContainer.style.color = '#aaa';
         } else {
-            imgContainer.innerHTML = '🤷‍♂️';
+            emojiContainer.textContent = '🤷‍♂️';
             nameContainer.textContent = "Пока ничего нет";
+            rarityContainer.textContent = "";
         }
         modal.classList.add('active');
     }
@@ -509,11 +564,21 @@
         document.getElementById('profileModal').classList.remove('active');
     }
 
+    function saveProgress() {
+        localStorage.setItem('nft_score', score);
+        localStorage.setItem('nft_inv', JSON.stringify(inventory));
+        if (bestDrop) {
+            localStorage.setItem('nft_best', bestDrop);
+        }
+    }
+
     function updateUI() {
         coinCount.textContent = score;
         renderInventory();
         renderCraftSlots();
-        craftBtn.disabled = score < 10;
+        
+        // Кнопка покупки блокируется, если нет денег или места
+        buyBtn.disabled = score < COST_PER_BEAR || inventory.indexOf(null) === -1;
     }
 
     // Запуск

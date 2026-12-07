@@ -29,7 +29,12 @@
             flex-direction: column;
             gap: 10px;
             position: relative;
+            min-height: 600px;
         }
+
+        /* --- ГЛАВНЫЙ ЭКРАН --- */
+        .screen { display: none; flex-direction: column; gap: 10px; height: 100%; }
+        .screen.active { display: flex; }
 
         /* Верхняя панель */
         .top-bar {
@@ -120,9 +125,17 @@
         }
         .btn:active { transform: scale(0.97); }
         .btn:disabled { background: #222; color: #555; cursor: not-allowed; }
-        
         .btn-buy { background: linear-gradient(90deg, #00b4db, #0083b0); }
         .btn-craft { background: linear-gradient(90deg, #ff416c, #ff4b2b); }
+        
+        /* Инфо о шансах */
+        .chance-info {
+            font-size: 11px;
+            color: #00e5ff;
+            text-align: center;
+            margin-top: 5px;
+            font-weight: bold;
+        }
 
         /* --- 3D КУБИК --- */
         .modal-overlay {
@@ -142,7 +155,7 @@
             height: 150px;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 3s cubic-bezier(0.2, 1, 0.3, 1);
+            transition: transform 4s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.5s;
         }
         
         .cube-face {
@@ -171,7 +184,7 @@
         /* Результат */
         .result-popup {
             position: absolute;
-            bottom: 20%;
+            bottom: 15%;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -201,105 +214,133 @@
             50% { transform: translateY(-15px); }
         }
 
-        /* Окно профиля */
-        .profile-modal {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.9);
-            display: none;
-            justify-content: center;
+        /* --- ПРОФИЛЬ --- */
+        .profile-header {
+            display: flex;
             align-items: center;
-            z-index: 101;
+            gap: 10px;
+            margin-bottom: 15px;
         }
-        .profile-modal.active { display: flex; }
-        .profile-card {
-            background: #1a1a22;
-            padding: 30px;
-            border-radius: 20px;
-            border: 1px solid #00e5ff;
-            text-align: center;
-            width: 280px;
-            box-shadow: 0 10px 40px rgba(0, 229, 255, 0.2);
-        }
-        .profile-card h2 { margin-top: 0; color: #00e5ff; text-transform: uppercase; letter-spacing: 2px;}
-        .profile-card .best-item-box {
-            background: #15151b;
-            padding: 20px;
-            border-radius: 12px;
-            margin: 15px 0;
-            border: 1px solid #333;
-            position: relative;
-            overflow: hidden;
-        }
-        .best-emoji {
-            font-size: 80px;
-            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
-            animation: float 2s infinite ease-in-out;
-        }
-        .best-name {
-            font-size: 18px;
-            font-weight: bold;
-            color: #fff;
-            margin-top: 10px;
-        }
-        .best-rarity {
-            font-size: 12px;
-            color: #aaa;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-top: 5px;
-        }
-        .close-btn {
-            background: #ff416c;
-            color: white;
+        .back-btn {
+            background: #333;
             border: none;
-            padding: 12px;
-            border-radius: 10px;
-            font-weight: bold;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
             cursor: pointer;
-            width: 100%;
-            transition: 0.2s;
+            font-weight: bold;
         }
-        .close-btn:active { transform: scale(0.95); }
+        .profile-card {
+            background: #22222c;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .best-emoji { font-size: 60px; margin-bottom: 5px; }
+        .best-name { font-size: 18px; font-weight: bold; }
+        .best-rarity { font-size: 12px; color: #aaa; text-transform: uppercase; }
+
+        /* Розыгрыш */
+        .giveaway-section {
+            background: #22222c;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #ffd700;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .giveaway-title { color: #ffd700; font-weight: bold; margin-bottom: 10px; text-shadow: 0 0 10px rgba(255,215,0,0.5); }
+        .giveaway-visual {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            opacity: 0.7;
+        }
+        .giveaway-visual span { font-size: 30px; animation: float 3s infinite ease-in-out; }
+        .giveaway-visual span:nth-child(2n) { animation-delay: 0.5s; }
+        .giveaway-visual span:nth-child(3n) { animation-delay: 1s; }
+        
+        .btn-giveaway {
+            background: linear-gradient(90deg, #ffd700, #ff8c00);
+            color: #000;
+        }
     </style>
 </head>
 <body>
 
 <div class="game-container">
-    <!-- Верхняя панель -->
-    <div class="top-bar">
-        <span>Баланс: <span class="balance" id="coinCount">500</span> 🪙</span>
-        <button class="profile-btn" onclick="openProfile()">👤 Профиль</button>
+    <!-- ГЛАВНЫЙ ЭКРАН -->
+    <div class="screen active" id="mainScreen">
+        <div class="top-bar">
+            <span>Баланс: <span class="balance" id="coinCount">500</span> 🪙</span>
+            <button class="profile-btn" onclick="switchScreen('profileScreen')">👤 Профиль</button>
+        </div>
+
+        <div class="inventory-grid" id="inventoryGrid"></div>
+
+        <div class="craft-panel">
+            <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px;">Клади от 1 до 4 подарков в крафт</div>
+            <div class="craft-slots" id="craftSlots">
+                <div class="craft-slot" id="cs-0"></div>
+                <div class="craft-slot" id="cs-1"></div>
+                <div class="craft-slot" id="cs-2"></div>
+                <div class="craft-slot" id="cs-3"></div>
+            </div>
+            <div class="chance-info" id="chanceInfo">Шанс: 0%</div>
+        </div>
+
+        <button class="btn btn-buy" id="buyBtn">Купить Мишку (10 🪙)</button>
+        <button class="btn btn-craft" id="craftBtn" disabled>Крафтить</button>
     </div>
 
-    <!-- Инвентарь 8 слотов -->
-    <div class="inventory-grid" id="inventoryGrid"></div>
+    <!-- ЭКРАН ПРОФИЛЯ -->
+    <div class="screen" id="profileScreen">
+        <div class="profile-header">
+            <button class="back-btn" onclick="switchScreen('mainScreen')">← Назад</button>
+            <h2 style="margin: 0; font-size: 18px;">Твой Профиль</h2>
+        </div>
 
-    <!-- Панель крафта -->
-    <div class="craft-panel">
-        <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px;">Положи 4 подарка, чтобы скрафтить</div>
-        <div class="craft-slots" id="craftSlots">
-            <div class="craft-slot" id="cs-0"></div>
-            <div class="craft-slot" id="cs-1"></div>
-            <div class="craft-slot" id="cs-2"></div>
-            <div class="craft-slot" id="cs-3"></div>
+        <div class="profile-card">
+            <div style="font-size: 14px; color: #aaa; margin-bottom: 10px;">Баланс</div>
+            <div style="font-size: 24px; color: #ffd700; font-weight: bold; margin-bottom: 15px;">
+                <span id="profileCoinCount">500</span> 🪙
+            </div>
+            
+            <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">Лучший дроп:</div>
+            <div class="best-emoji" id="bestDropEmoji">🤷‍♂️</div>
+            <div class="best-name" id="bestDropName">Пока ничего нет</div>
+            <div class="best-rarity" id="bestDropRarity"></div>
+        </div>
+
+        <!-- Розыгрыш -->
+        <div class="giveaway-section">
+            <div>
+                <div class="giveaway-title">🎁 ЕЖЕДНЕВНЫЙ РОЗЫГРЫШ 🎁</div>
+                <div class="giveaway-visual">
+                    <span>🧸</span><span>🌹</span><span>💍</span><span>🍦</span><span>🏈</span><span>🍲</span>
+                </div>
+            </div>
+            <button class="btn btn-giveaway" id="giveawayBtn" onclick="claimGiveaway()">Участвовать</button>
         </div>
     </div>
-
-    <!-- Кнопки -->
-    <button class="btn btn-buy" id="buyBtn">Купить Мишку (10 🪙)</button>
-    <button class="btn btn-craft" id="craftBtn">Крафтить (Бесплатно)</button>
 </div>
 
 <!-- МОДАЛКА КУБИКА -->
 <div class="modal-overlay" id="cubeModal">
     <div class="cube-container" id="cube">
-        <div class="cube-face face-front" id="f-front"></div>
-        <div class="cube-face face-back" id="f-back"></div>
-        <div class="cube-face face-right" id="f-right"></div>
-        <div class="cube-face face-left" id="f-left"></div>
-        <div class="cube-face face-top" id="f-top"></div>
-        <div class="cube-face face-bottom" id="f-bottom"></div>
+        <div class="cube-face face-front"></div>
+        <div class="cube-face face-back"></div>
+        <div class="cube-face face-right"></div>
+        <div class="cube-face face-left"></div>
+        <div class="cube-face face-top"></div>
+        <div class="cube-face face-bottom"></div>
     </div>
     <div class="result-popup" id="resultPopup">
         <div class="result-emoji" id="resEmoji"></div>
@@ -307,22 +348,8 @@
     </div>
 </div>
 
-<!-- МОДАЛКА ПРОФИЛЯ -->
-<div class="profile-modal" id="profileModal">
-    <div class="profile-card">
-        <h2>Твой Профиль</h2>
-        <div class="best-item-box">
-            <div style="font-size: 14px; color: #aaa; margin-bottom: 10px;">Лучший дроп:</div>
-            <div class="best-emoji" id="bestDropEmoji">🤷‍♂️</div>
-            <div class="best-name" id="bestDropName">Пока ничего нет</div>
-            <div class="best-rarity" id="bestDropRarity"></div>
-        </div>
-        <button class="close-btn" onclick="closeProfile()">Закрыть</button>
-    </div>
-</div>
-
 <script>
-    // --- СПИСОК ВСЕХ NFT ПОДАРКОВ (ПО РЕДКОСТИ) ---
+    // --- СПИСОК ВСЕХ NFT ПОДАРКОВ ---
     const ITEMS = {
         bear:     { name: "Мишка",      emoji: "🧸", rarity: 1, rarityName: "Обычный" },
         rose:     { name: "Роза",       emoji: "🌹", rarity: 2, rarityName: "Необычный" },
@@ -334,28 +361,80 @@
 
     const COST_PER_BEAR = 10;
     const START_SCORE = 500;
+    const GIVEAWAY_COOLDOWN = 5 * 60 * 1000; // 5 минут
     
     // --- ЗАГРУЗКА СОХРАНЕНИЙ ---
-    let score = parseInt(localStorage.getItem('nft_score'));
-    if (isNaN(score)) score = START_SCORE; // Если первый раз, даем 500
-
+    let score = parseInt(localStorage.getItem('nft_score')) || START_SCORE;
     let inventory = JSON.parse(localStorage.getItem('nft_inv')) || [null, null, null, null, null, null, null, null];
     let bestDrop = localStorage.getItem('nft_best') || null;
+    let lastGiveawayTime = parseInt(localStorage.getItem('nft_giveaway')) || 0;
     
     let craftSlots = [null, null, null, null];
     let isAnimating = false;
 
+    // DOM Элементы
+    const mainScreen = document.getElementById('mainScreen');
+    const profileScreen = document.getElementById('profileScreen');
     const coinCount = document.getElementById('coinCount');
+    const profileCoinCount = document.getElementById('profileCoinCount');
     const inventoryGrid = document.getElementById('inventoryGrid');
     const craftBtn = document.getElementById('craftBtn');
     const buyBtn = document.getElementById('buyBtn');
+    const chanceInfo = document.getElementById('chanceInfo');
     const cubeModal = document.getElementById('cubeModal');
     const cube = document.getElementById('cube');
     const resultPopup = document.getElementById('resultPopup');
     const resEmoji = document.getElementById('resEmoji');
     const resName = document.getElementById('resName');
+    const giveawayBtn = document.getElementById('giveawayBtn');
 
-    // Отрисовка инвентаря
+    // --- ЗВУКИ (Web Audio API) ---
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    const audioCtx = new AudioContext();
+
+    function playSound(type) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        if (type === 'click') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        } else if (type === 'spin') {
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 1);
+            gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+            osc.start(); osc.stop(audioCtx.currentTime + 1);
+        } else if (type === 'win') {
+            osc.type = 'square'; osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime + 0.1);
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.4);
+        } else if (type === 'lose') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, audioCtx.currentTime + 0.3);
+            gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+    }
+
+    // --- НАВИГАЦИЯ ---
+    function switchScreen(screenId) {
+        playSound('click');
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+        if (screenId === 'profileScreen') updateProfileUI();
+    }
+
+    // --- ОТРИСОВКА ---
     function renderInventory() {
         inventoryGrid.innerHTML = '';
         for (let i = 0; i < 8; i++) {
@@ -369,18 +448,25 @@
         }
     }
 
-    // Отрисовка крафта
     function renderCraftSlots() {
+        let count = 0;
         for (let i = 0; i < 4; i++) {
             const slot = document.getElementById(`cs-${i}`);
             slot.innerHTML = '';
             if (craftSlots[i]) {
                 slot.textContent = ITEMS[craftSlots[i]].emoji;
                 slot.onclick = () => removeFromCraft(i);
+                count++;
             } else {
                 slot.onclick = null;
             }
         }
+        
+        // Обновляем шанс и кнопку
+        const chance = count * 22;
+        chanceInfo.textContent = `Шанс успеха: ${chance}%`;
+        craftBtn.disabled = count === 0;
+        craftBtn.textContent = `Крафтить (${chance}%)`;
     }
 
     function selectItemForCraft(index) {
@@ -391,6 +477,7 @@
         const freeSlotIndex = craftSlots.indexOf(null);
         if (freeSlotIndex === -1) return;
 
+        playSound('click');
         craftSlots[freeSlotIndex] = itemKey;
         inventory[index] = null;
         updateUI();
@@ -404,186 +491,69 @@
         const freeInvIndex = inventory.indexOf(null);
         if (freeInvIndex === -1) return;
 
+        playSound('click');
         inventory[freeInvIndex] = itemKey;
         craftSlots[craftIndex] = null;
         updateUI();
     }
 
-    // Покупка мишки
+    // --- ПОКУПКА ---
     buyBtn.onclick = () => {
         if (isAnimating) return;
-        if (score < COST_PER_BEAR) {
-            alert("Недостаточно монет для покупки мишки!");
-            return;
-        }
-
-        // Проверяем, есть ли место в инвентаре
+        if (score < COST_PER_BEAR) return alert("Недостаточно монет!");
+        
         const freeInvIndex = inventory.indexOf(null);
-        if (freeInvIndex === -1) {
-            alert("Инвентарь полон! Скрафти или освободи место.");
-            return;
-        }
+        if (freeInvIndex === -1) return alert("Инвентарь полон!");
 
+        playSound('click');
         score -= COST_PER_BEAR;
         inventory[freeInvIndex] = 'bear';
         saveProgress();
         updateUI();
     };
 
-    // Логика крафта (бесплатно)
+    // --- КРАФТ ---
     craftBtn.onclick = () => {
         if (isAnimating) return;
         
         const itemsInCraft = craftSlots.filter(slot => slot !== null);
-        
-        // ЖЕСТКОЕ ПРАВИЛО: Нужно положить РОВНО 4 предмета
-        if (itemsInCraft.length < 4) {
-            alert("Нужно положить ровно 4 подарка в крафт!");
-            return;
-        }
+        if (itemsInCraft.length === 0) return;
 
         isAnimating = true;
+        playSound('spin');
 
-        // Ищем самый редкий предмет из тех, что положили
+        // Шанс успеха (22% за каждый предмет)
+        const successChance = itemsInCraft.length * 22;
+        const isSuccess = Math.random() * 100 < successChance;
+
+        // Ищем самый редкий предмет в крафте
         let highestRarity = 0;
         itemsInCraft.forEach(key => {
-            if (ITEMS[key].rarity > highestRarity) {
-                highestRarity = ITEMS[key].rarity;
-            }
+            if (ITEMS[key].rarity > highestRarity) highestRarity = ITEMS[key].rarity;
         });
 
-        // Логика прокачки (50 на 50)
-        let droppedItemKey = itemsInCraft[0];
+        let droppedItemKey = null;
         
-        if (Math.random() < 0.5 && highestRarity < 6) { 
-            for (const key in ITEMS) {
-                if (ITEMS[key].rarity === highestRarity + 1) {
-                    droppedItemKey = key;
-                    break;
+        if (isSuccess) {
+            // Если успех, ищем следующий уровень
+            if (highestRarity < 6) {
+                for (const key in ITEMS) {
+                    if (ITEMS[key].rarity === highestRarity + 1) {
+                        droppedItemKey = key;
+                        break;
+                    }
                 }
-            }
-        } else {
-            for (const key in ITEMS) {
-                if (ITEMS[key].rarity === highestRarity) {
-                    droppedItemKey = key;
-                    break;
+            } else {
+                // Если уже максимальный уровень, возвращаем его же
+                for (const key in ITEMS) {
+                    if (ITEMS[key].rarity === highestRarity) {
+                        droppedItemKey = key;
+                        break;
+                    }
                 }
             }
         }
 
         // Очищаем крафт
         craftSlots = [null, null, null, null];
-        saveProgress();
-
-        // Запускаем анимацию кубика
-        animateCube(droppedItemKey);
-    };
-
-    function animateCube(winningItemKey) {
-        const winningItem = ITEMS[winningItemKey];
-        
-        cubeModal.classList.add('active');
-        resultPopup.classList.remove('show');
-        
-        // Заполняем грани кубика символом победителя
-        const faces = ['f-front', 'f-back', 'f-right', 'f-left', 'f-top', 'f-bottom'];
-        faces.forEach(face => {
-            document.getElementById(face).textContent = winningItem.emoji;
-        });
-
-        // Сброс поворота
-        cube.style.transition = 'none';
-        cube.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        cube.style.opacity = '1';
-
-        // Запуск вращения
-        setTimeout(() => {
-            cube.style.transition = 'transform 3s cubic-bezier(0.2, 1, 0.3, 1)';
-            
-            // Случайное вращение
-            const randomX = 720 + Math.floor(Math.random() * 360);
-            const randomY = 720 + Math.floor(Math.random() * 360);
-            cube.style.transform = `rotateX(${randomX}deg) rotateY(${randomY}deg)`;
-
-            // Показ результата через 3 секунды
-            setTimeout(() => {
-                cube.style.transition = 'opacity 0.5s';
-                cube.style.opacity = '0';
-                
-                resEmoji.textContent = winningItem.emoji;
-                resName.textContent = winningItem.name;
-                resultPopup.classList.add('show');
-
-                // Добавляем в инвентарь
-                const freeInvIndex = inventory.indexOf(null);
-                if (freeInvIndex !== -1) {
-                    inventory[freeInvIndex] = winningItemKey;
-                }
-
-                if (!bestDrop || ITEMS[winningItemKey].rarity > ITEMS[bestDrop].rarity) {
-                    bestDrop = winningItemKey;
-                }
-
-                saveProgress();
-                updateUI();
-
-                // Закрываем окно через 2 секунды
-                setTimeout(() => {
-                    cubeModal.classList.remove('active');
-                    isAnimating = false;
-                }, 2000);
-
-            }, 3000);
-        }, 50);
-    }
-
-    // Профиль
-    function openProfile() {
-        const modal = document.getElementById('profileModal');
-        const emojiContainer = document.getElementById('bestDropEmoji');
-        const nameContainer = document.getElementById('bestDropName');
-        const rarityContainer = document.getElementById('bestDropRarity');
-
-        if (bestDrop) {
-            emojiContainer.textContent = ITEMS[bestDrop].emoji;
-            nameContainer.textContent = ITEMS[bestDrop].name;
-            rarityContainer.textContent = ITEMS[bestDrop].rarityName;
-            // Красим текст редкости
-            if(ITEMS[bestDrop].rarity >= 5) rarityContainer.style.color = '#ffd700';
-            else if(ITEMS[bestDrop].rarity >= 3) rarityContainer.style.color = '#00e5ff';
-            else rarityContainer.style.color = '#aaa';
-        } else {
-            emojiContainer.textContent = '🤷‍♂️';
-            nameContainer.textContent = "Пока ничего нет";
-            rarityContainer.textContent = "";
-        }
-        modal.classList.add('active');
-    }
-
-    function closeProfile() {
-        document.getElementById('profileModal').classList.remove('active');
-    }
-
-    function saveProgress() {
-        localStorage.setItem('nft_score', score);
-        localStorage.setItem('nft_inv', JSON.stringify(inventory));
-        if (bestDrop) {
-            localStorage.setItem('nft_best', bestDrop);
-        }
-    }
-
-    function updateUI() {
-        coinCount.textContent = score;
-        renderInventory();
-        renderCraftSlots();
-        
-        // Кнопка покупки блокируется, если нет денег или места
-        buyBtn.disabled = score < COST_PER_BEAR || inventory.indexOf(null) === -1;
-    }
-
-    // Запуск
-    updateUI();
-</script>
-
-</body>
-</html>
+  

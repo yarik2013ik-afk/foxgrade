@@ -374,7 +374,6 @@
 </div>
 
 <script>
-    // --- СПИСОК ВСЕХ NFT ПОДАРКОВ (СТИКЕРНЫЕ ИМЕНА) ---
     const ITEMS = {
         teddy:    { name: "Тедди",      emoji: "🧸", rarity: 1, rarityName: "Обычный", color: "#aaa" },
         velvet:   { name: "Бархат",     emoji: "🌹", rarity: 2, rarityName: "Необычный", color: "#00ff88" },
@@ -388,7 +387,6 @@
     const START_SCORE = 500;
     const GIVEAWAY_COOLDOWN = 5 * 60 * 1000;
     
-    // --- ЗАГРУЗКА СОХРАНЕНИЙ ---
     let score = parseInt(localStorage.getItem('flox_score')) || START_SCORE;
     let inventory = JSON.parse(localStorage.getItem('flox_inv')) || [null, null, null, null, null, null, null, null];
     let bestDrop = localStorage.getItem('flox_best') || null;
@@ -410,11 +408,13 @@
     const resName = document.getElementById('resName');
     const giveawayBtn = document.getElementById('giveawayBtn');
 
-    // --- ЗВУКИ (Web Audio API) ---
-    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    // ЗВУКИ
     let audioCtx;
     function initAudio() {
-        if (!audioCtx) audioCtx = new AudioContext();
+        if (!audioCtx) {
+            // Исправлено: используем window.AudioContext
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
         if (audioCtx.state === 'suspended') audioCtx.resume();
     }
     document.body.addEventListener('click', initAudio, { once: true });
@@ -455,7 +455,6 @@
         }
     }
 
-    // --- НАВИГАЦИЯ ---
     function switchScreen(screenId) {
         playSound('click');
         document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -463,7 +462,6 @@
         if (screenId === 'profileScreen') updateProfileUI();
     }
 
-    // --- ОТРИСОВКА ---
     function renderInventory() {
         inventoryGrid.innerHTML = '';
         for (let i = 0; i < 8; i++) {
@@ -471,7 +469,6 @@
             slot.className = 'slot';
             if (inventory[i]) {
                 slot.textContent = ITEMS[inventory[i]].emoji;
-                // Добавляем свечение в зависимости от редкости
                 const item = ITEMS[inventory[i]];
                 if(item.rarity >= 4) slot.style.borderColor = item.color;
                 if(item.rarity >= 4) slot.style.boxShadow = `inset 0 0 15px ${item.color}40`;
@@ -526,4 +523,203 @@
 
         playSound('click');
         inventory[freeInvIndex] = itemKey;
+        craftSlots[craftIndex] = null;
+        updateUI();
+    }
+
+    buyBtn.onclick = () => {
+        if (isAnimating) return;
+                
+        const freeInvIndex = inventory.indexOf(null);
+        if (freeInvIndex === -1) return alert("Инвентарь полон!");
+
+        playSound('click');
+        score -= COST_PER_BEAR;
+        inventory[freeInvIndex] = 'teddy';
+        saveProgress();
+        updateUI();
+    };
+
+    craftBtn.onclick = () => {
+        if (isAnimating) return;
         
+        const itemsInCraft = craftSlots.filter(slot => slot !== null);
+        if (itemsInCraft.length === 0) return;
+
+        isAnimating = true;
+        playSound('spin');
+
+        const successChance = itemsInCraft.length * 22;
+        const isSuccess = Math.random() * 100 < successChance;
+
+        let highestRarity = 0;
+        itemsInCraft.forEach(key => {
+            if (ITEMS[key].rarity > highestRarity) highestRarity = ITEMS[key].rarity;
+        });
+
+        let droppedItemKey = null;
+        
+        if (isSuccess) {
+            if (highestRarity < 6) {
+                for (const key in ITEMS) {
+                    if (ITEMS[key].rarity === highestRarity + 1) {
+                        droppedItemKey = key;
+                        break;
+                    }
+                }
+            } else {
+                for (const key in ITEMS) {
+                    if (ITEMS[key].rarity === highestRarity) {
+                        droppedItemKey = key;
+                        break;
+                    }
+                }
+            }
+        }
+
+        craftSlots = [null, null, null, null];
+        saveProgress();
+
+        animateCube(droppedItemKey);
+    };
+
+    function animateCube(winningItemKey) {
+        cubeModal.classList.add('active');
+        resultPopup.classList.remove('show');
+        
+        document.querySelectorAll('.cube-face').forEach(face => face.textContent = '');
+        
+        cube.style.transition = 'none';
+        cube.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        cube.style.opacity = '1';
+
+        setTimeout(() => {
+            cube.style.transition = 'transform 4s cubic-bezier(0.1, 0.8, 0.2, 1)';
+            const randomX = 1440 + Math.floor(Math.random() * 720);
+            const randomY = 1440 + Math.floor(Math.random() * 720);
+            cube.style.transform = `rotateX(${randomX}deg) rotateY(${randomY}deg)`;
+
+            setTimeout(() => {
+                if (winningItemKey) {
+                    playSound('win');
+                    const item = ITEMS[winningItemKey];
+                    resEmoji.textContent = item.emoji;
+                    resName.textContent = item.name;
+                    resName.style.color = item.color;
+                    resEmoji.style.filter = `drop-shadow(0 0 30px ${item.color})`;
+
+                    const freeInvIndex = inventory.indexOf(null);
+                    if (freeInvIndex !== -1) inventory[freeInvIndex] = winningItemKey;
+                    
+                    if (!bestDrop || item.rarity > ITEMS[bestDrop].rarity) bestDrop = winningItemKey;
+                } else {
+                    playSound('lose');
+                    resEmoji.textContent = '💔';
+                    resName.textContent = 'Провал...';
+                    resName.style.color = '#ff416c';
+                    resEmoji.style.filter = `drop-shadow(0 0 30px #ff416c)`;
+                }
+                
+                resultPopup.classList.add('show');
+                saveProgress();
+                updateUI();
+
+                setTimeout(() => {
+                    cubeModal.classList.remove('active');
+                    isAnimating = false;
+                }, 2500);
+
+            }, 4000);
+        }, 50);
+    }
+
+    function updateProfileUI() {
+        profileCoinCount.textContent = score;
+        
+        const emojiContainer = document.getElementById('bestDropEmoji');
+        const nameContainer = document.getElementById('bestDropName');
+        const rarityContainer = document.getElementById('bestDropRarity');
+
+        if (bestDrop) {
+            emojiContainer.textContent = ITEMS[bestDrop].emoji;
+            nameContainer.textContent = ITEMS[bestDrop].name;
+            rarityContainer.textContent = ITEMS[bestDrop].rarityName;
+            rarityContainer.style.color = ITEMS[bestDrop].color;
+            emojiContainer.style.filter = `drop-shadow(0 0 20px ${ITEMS[bestDrop].color})`;
+        } else {
+            emojiContainer.textContent = '🤷‍♂️';
+            nameContainer.textContent = "Пока ничего нет";
+            rarityContainer.textContent = "";
+            emojiContainer.style.filter = 'none';
+        }
+
+        updateGiveawayButton();
+    }
+
+    function updateGiveawayButton() {
+        const now = Date.now();
+        const timePassed = now - lastGiveawayTime;
+        
+        if (timePassed >= GIVEAWAY_COOLDOWN) {
+            giveawayBtn.disabled = false;
+            giveawayBtn.textContent = "Участвовать (Бесплатно)";
+        } else {
+            giveawayBtn.disabled = true;
+            const timeLeft = Math.ceil((GIVEAWAY_COOLDOWN - timePassed) / 1000);
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            giveawayBtn.textContent = `Ждать: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+            setTimeout(updateGiveawayButton, 1000);
+        }
+    }
+
+    function claimGiveaway() {
+        if (isAnimating) return;
+        
+        const now = Date.now();
+        if (now - lastGiveawayTime < GIVEAWAY_COOLDOWN) return;
+
+        const freeInvIndex = inventory.indexOf(null);
+        if (freeInvIndex === -1) return alert("Освободи место в инвентаре для приза!");
+
+        playSound('win');
+        lastGiveawayTime = now;
+        localStorage.setItem('flox_giveaway', lastGiveawayTime);
+
+        const roll = Math.random() * 100;
+        let prizeKey = 'teddy';
+        if (roll > 95) prizeKey = 'hogo';
+        else if (roll > 90) prizeKey = 'champ';
+        else if (roll > 80) prizeKey = 'ice';
+        else if (roll > 65) prizeKey = 'crystal';
+        else if (roll > 40) prizeKey = 'velvet';
+
+        inventory[freeInvIndex] = prizeKey;
+        
+        if (!bestDrop || ITEMS[prizeKey].rarity > ITEMS[bestDrop].rarity) bestDrop = prizeKey;
+
+        saveProgress();
+        updateUI();
+        updateProfileUI();
+        
+        alert(`🎉 Ты выиграл: ${ITEMS[prizeKey].name} ${ITEMS[prizeKey].emoji}!`);
+    }
+
+    function saveProgress() {
+        localStorage.setItem('flox_score', score);
+        localStorage.setItem('flox_inv', JSON.stringify(inventory));
+        if (bestDrop) localStorage.setItem('flox_best', bestDrop);
+    }
+
+    function updateUI() {
+        coinCount.textContent = score;
+        renderInventory();
+        renderCraftSlots();
+        buyBtn.disabled = score < COST_PER_BEAR || inventory.indexOf(null) === -1;
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>

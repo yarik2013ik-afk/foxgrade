@@ -15,7 +15,6 @@
         .balance { color: #00e5ff; text-shadow: 0 0 10px rgba(0, 229, 255, 0.5); }
         .profile-btn { background: rgba(255, 255, 255, 0.1); color: white; border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.2s; backdrop-filter: blur(5px); }
         .profile-btn:hover { background: rgba(255, 255, 255, 0.2); }
-        .profile-btn:active { transform: scale(0.95); }
         .inventory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 16px; flex-shrink: 0; min-height: 160px; border: 1px solid rgba(255,255,255,0.05); }
         .slot { background: #151a24; border-radius: 12px; aspect-ratio: 1/1; display: flex; justify-content: center; align-items: center; border: 2px solid #232a3a; cursor: pointer; transition: all 0.2s; font-size: 35px; position: relative; overflow: hidden; }
         .slot:hover { border-color: #3b82f6; background: #1c2333; box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
@@ -50,13 +49,12 @@
         .best-emoji { font-size: 70px; margin-bottom: 5px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.3)); }
         .best-name { font-size: 20px; font-weight: 800; color: #fff; }
         .best-rarity { font-size: 12px; color: #aaa; text-transform: uppercase; letter-spacing: 2px; margin-top: 5px; font-weight: 600;}
-        .giveaway-section { background: linear-gradient(135deg, #1f1a11, #16120b); padding: 15px; border-radius: 20px; border: 1px solid #ffd700; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 0 30px rgba(255, 215, 0, 0.1); }
+        .giveaway-section { background: linear-gradient(135deg, #1f1a11, #16120b); padding: 15px; border-radius: 20px; border: 1px solid #ffd700; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 0 30px rgba(255, 215, 0, 0.1); margin-bottom: 10px;}
         .giveaway-title { color: #ffd700; font-weight: 800; margin-bottom: 10px; text-shadow: 0 0 15px rgba(255,215,0,0.6); text-transform: uppercase; letter-spacing: 1px;}
         .giveaway-visual { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; margin-bottom: 15px; opacity: 0.8; }
         .giveaway-visual span { font-size: 35px; animation: float 3s infinite ease-in-out; }
-        .giveaway-visual span:nth-child(2n) { animation-delay: 0.5s; }
-        .giveaway-visual span:nth-child(3n) { animation-delay: 1s; }
         .btn-giveaway { background: linear-gradient(90deg, #ffd700, #ff8c00); color: #000; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4); }
+        .btn-bonus { background: linear-gradient(90deg, #00ff88, #00b4db); box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4); color: #000; }
     </style>
 </head>
 <body>
@@ -96,11 +94,12 @@
                 <div class="best-name" id="bestDropName">Пока ничего нет</div>
                 <div class="best-rarity" id="bestDropRarity"></div>
             </div>
+            <button class="btn btn-bonus" id="bonusBtn" onclick="claimBonus()">🎁 Забрать бонус (100 FLOX)</button>
             <div class="giveaway-section">
                 <div>
-                    <div class="giveaway-title">🎁 ЕЖЕДНЕВНЫЙ РОЗЫГРЫШ 🎁</div>
+                    <div class="giveaway-title">🎁 ЕЖЕМИНУТНЫЙ РОЗЫГРЫШ 🎁</div>
                     <div class="giveaway-visual">
-                        <span>🧸</span><span>🌹</span><span>💍</span><span>🍦</span><span>🏈</span><span>🍲</span>
+                        <span>🐸</span><span>😱</span><span>🎭</span><span>🍜</span><span>🍭</span><span>🗽</span>
                     </div>
                 </div>
                 <button class="btn btn-giveaway" id="giveawayBtn" onclick="claimGiveaway()">Участвовать</button>
@@ -121,9 +120,6 @@
             <div class="result-text" id="resName"></div>
         </div>
     </div>
-</body>
-</html>
-
 <script>
     const ITEMS = {
         teddy: { name: "Тедди", emoji: "🧸", rarity: 1, rarityName: "Обычный", color: "#aaa" },
@@ -131,15 +127,24 @@
         crystal: { name: "Кристалл", emoji: "💍", rarity: 3, rarityName: "Редкий", color: "#00e5ff" },
         ice: { name: "Айс", emoji: "🍦", rarity: 4, rarityName: "Эпический", color: "#b500ff" },
         champ: { name: "Чемпион", emoji: "🏈", rarity: 5, rarityName: "Легендарный", color: "#ffd700" },
-        hogo: { name: "Хого", emoji: "🍲", rarity: 6, rarityName: "Мифический", color: "#ff0000" }
+        hogo: { name: "Хого", emoji: "🍲", rarity: 6, rarityName: "Мифический", color: "#ff0000" },
+        // НОВЫЕ ПОДАРКИ (как на фото)
+        pepe: { name: "Плюшевый Пепе", emoji: "🐸", rarity: 7, rarityName: "Эксклюзивный", color: "#00ff00" },
+        scared: { name: "Испуганный Кот", emoji: "😱", rarity: 8, rarityName: "Коллекционный", color: "#ff00ff" },
+        mask: { name: "Золотая Маска", emoji: "🎭", rarity: 9, rarityName: "Уникальный", color: "#ffd700" },
+        ramen: { name: "Лапша", emoji: "🍜", rarity: 10, rarityName: "Премиум", color: "#ff8c00" },
+        lollipop: { name: "Леденец", emoji: "🍭", rarity: 11, rarityName: "Экзотический", color: "#ff69b4" },
+        liberty: { name: "Статуя Свободы", emoji: "🗽", rarity: 12, rarityName: "Легенда", color: "#00ffff" }
     };
     const COST_PER_BEAR = 10;
     const START_SCORE = 500;
-    const GIVEAWAY_COOLDOWN = 5 * 60 * 1000;
+    const GIVEAWAY_COOLDOWN = 60 * 1000; // 1 минута
+    const BONUS_COOLDOWN = 24 * 60 * 60 * 1000; // 24 часа
     let score = parseInt(localStorage.getItem('flox_score')) || START_SCORE;
     let inventory = JSON.parse(localStorage.getItem('flox_inv')) || [null, null, null, null, null, null, null, null];
     let bestDrop = localStorage.getItem('flox_best') || null;
     let lastGiveawayTime = parseInt(localStorage.getItem('flox_giveaway')) || 0;
+    let lastBonusTime = parseInt(localStorage.getItem('flox_bonus')) || 0;
     let craftSlots = [null, null, null, null];
     let isAnimating = false;
     const coinCount = document.getElementById('coinCount');
@@ -154,6 +159,7 @@
     const resEmoji = document.getElementById('resEmoji');
     const resName = document.getElementById('resName');
     const giveawayBtn = document.getElementById('giveawayBtn');
+    const bonusBtn = document.getElementById('bonusBtn');
     let audioCtx;
     function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
     document.body.addEventListener('click', initAudio, { once: true });
@@ -205,7 +211,7 @@
         let highestRarity = 0; itemsInCraft.forEach(key => { if (ITEMS[key].rarity > highestRarity) highestRarity = ITEMS[key].rarity; });
         let droppedItemKey = null;
         if (isSuccess) {
-            if (highestRarity < 6) { for (const key in ITEMS) { if (ITEMS[key].rarity === highestRarity + 1) { droppedItemKey = key; break; } } }
+            if (highestRarity < 12) { for (const key in ITEMS) { if (ITEMS[key].rarity === highestRarity + 1) { droppedItemKey = key; break; } } }
             else { for (const key in ITEMS) { if (ITEMS[key].rarity === highestRarity) { droppedItemKey = key; break; } } }
         }
         craftSlots = [null, null, null, null]; saveProgress(); animateCube(droppedItemKey);
@@ -235,18 +241,30 @@
             emojiContainer.textContent = '🤷‍♂️'; nameContainer.textContent = "Пока ничего нет"; rarityContainer.textContent = ""; emojiContainer.style.filter = 'none';
         }
         updateGiveawayButton();
+        updateBonusButton();
     }
     function updateGiveawayButton() {
         const now = Date.now(); const timePassed = now - lastGiveawayTime;
         if (timePassed >= GIVEAWAY_COOLDOWN) { giveawayBtn.disabled = false; giveawayBtn.textContent = "Участвовать (Бесплатно)"; }
-        else { giveawayBtn.disabled = true; const timeLeft = Math.ceil((GIVEAWAY_COOLDOWN - timePassed) / 1000); const minutes = Math.floor(timeLeft / 60); const seconds = timeLeft % 60; giveawayBtn.textContent = `Ждать: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`; setTimeout(updateGiveawayButton, 1000); }
+        else { giveawayBtn.disabled = true; const timeLeft = Math.ceil((GIVEAWAY_COOLDOWN - timePassed) / 1000); giveawayBtn.textContent = `Ждать: ${timeLeft} сек`; setTimeout(updateGiveawayButton, 1000); }
     }
     function claimGiveaway() {
         if (isAnimating) return; const now = Date.now(); if (now - lastGiveawayTime < GIVEAWAY_COOLDOWN) return; const freeInvIndex = inventory.indexOf(null); if (freeInvIndex === -1) return alert("Освободи место в инвентаре для приза!");
-        playSound('win'); lastGiveawayTime = now; localStorage.setItem('flox_giveaway', lastGiveawayTime); const roll = Math.random() * 100; let prizeKey = 'teddy';
-        if (roll > 95) prizeKey = 'hogo'; else if (roll > 90) prizeKey = 'champ'; else if (roll > 80) prizeKey = 'ice'; else if (roll > 65) prizeKey = 'crystal'; else if (roll > 40) prizeKey = 'velvet';
+        playSound('win'); lastGiveawayTime = now; localStorage.setItem('flox_giveaway', lastGiveawayTime); 
+        // РОЗЫГРЫШ ТОЛЬКО НОВЫХ NFT (Пепе, Кот, Маска, Лапша, Леденец, Свобода)
+        const newNfts = ['pepe', 'scared', 'mask', 'ramen', 'lollipop', 'liberty'];
+        const prizeKey = newNfts[Math.floor(Math.random() * newNfts.length)];
         inventory[freeInvIndex] = prizeKey; if (!bestDrop || ITEMS[prizeKey].rarity > ITEMS[bestDrop].rarity) bestDrop = prizeKey;
         saveProgress(); updateUI(); updateProfileUI(); alert(`🎉 Ты выиграл: ${ITEMS[prizeKey].name} ${ITEMS[prizeKey].emoji}!`);
+    }
+    function updateBonusButton() {
+        const now = Date.now(); const timePassed = now - lastBonusTime;
+        if (timePassed >= BONUS_COOLDOWN) { bonusBtn.disabled = false; bonusBtn.textContent = "🎁 Забрать бонус (100 FLOX)"; }
+        else { bonusBtn.disabled = true; const timeLeft = Math.ceil((BONUS_COOLDOWN - timePassed) / 1000); bonusBtn.textContent = `Ждать: ${Math.floor(timeLeft/3600)}ч ${Math.floor((timeLeft%3600)/60)}м`; setTimeout(updateBonusButton, 60000); }
+    }
+    function claimBonus() {
+        if (isAnimating) return; const now = Date.now(); if (now - lastBonusTime < BONUS_COOLDOWN) return;
+        playSound('win'); lastBonusTime = now; localStorage.setItem('flox_bonus', lastBonusTime); score += 100; saveProgress(); updateUI(); updateProfileUI(); alert("🎁 Ты получил 100 FLOX!");
     }
     function saveProgress() { localStorage.setItem('flox_score', score); localStorage.setItem('flox_inv', JSON.stringify(inventory)); if (bestDrop) localStorage.setItem('flox_best', bestDrop); }
     function updateUI() { coinCount.textContent = score; renderInventory(); renderCraftSlots(); buyBtn.disabled = score < COST_PER_BEAR || inventory.indexOf(null) === -1; }

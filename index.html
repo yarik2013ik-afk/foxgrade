@@ -40,7 +40,6 @@
 
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* ВЕРХНЯЯ ПАНЕЛЬ */
         .top-bar {
             display: flex;
             justify-content: space-between;
@@ -70,7 +69,6 @@
         .profile-btn:hover { background: rgba(255, 255, 255, 0.2); }
         .profile-btn:active { transform: scale(0.95); }
 
-        /* ИНВЕНТАРЬ */
         .inventory-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -98,7 +96,6 @@
         }
         .slot:hover { border-color: #3b82f6; background: #1c2333; box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
         
-        /* Панель крафта */
         .craft-panel {
             background: rgba(26, 31, 44, 0.9);
             padding: 12px;
@@ -145,14 +142,8 @@
         .btn:active { transform: scale(0.97); }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
         
-        .btn-buy { 
-            background: linear-gradient(90deg, #00b4db, #0083b0); 
-            box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4);
-        }
-        .btn-craft { 
-            background: linear-gradient(90deg, #ff416c, #ff4b2b); 
-            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
-        }
+        .btn-buy { background: linear-gradient(90deg, #00b4db, #0083b0); box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4); }
+        .btn-craft { background: linear-gradient(90deg, #ff416c, #ff4b2b); box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4); }
         
         .chance-info {
             font-size: 12px;
@@ -163,7 +154,7 @@
             letter-spacing: 0.5px;
         }
 
-        /* 3D КУБИК */
+        /* --- 3D КУБИК --- */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -239,7 +230,7 @@
             50% { transform: translateY(-20px); }
         }
 
-        /* ПРОФИЛЬ */
+        /* --- ПРОФИЛЬ --- */
         .profile-header {
             display: flex;
             align-items: center;
@@ -305,16 +296,18 @@
 <body>
 
 <div class="game-container">
+    <!-- ГЛАВНЫЙ ЭКРАН -->
     <div class="screen active" id="mainScreen">
         <div class="top-bar">
             <span>Баланс: <span class="balance" id="coinCount">500</span> FLOX 💠</span>
             <button class="profile-btn" onclick="switchScreen('profileScreen')">👤 Профиль</button>
         </div>
 
+        <!-- ИНВЕНТАРЬ -->
         <div class="inventory-grid" id="inventoryGrid"></div>
 
         <div class="craft-panel">
-            <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px; font-weight: 600;">Клади от 1 до 4 подарков в крафт</div>
+            <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px;">Клади от 1 до 4 подарков в крафт</div>
             <div class="craft-slots" id="craftSlots">
                 <div class="craft-slot" id="cs-0"></div>
                 <div class="craft-slot" id="cs-1"></div>
@@ -328,6 +321,7 @@
         <button class="btn btn-craft" id="craftBtn" disabled>Крафтить</button>
     </div>
 
+    <!-- ЭКРАН ПРОФИЛЯ -->
     <div class="screen" id="profileScreen">
         <div class="profile-header">
             <button class="back-btn" onclick="switchScreen('mainScreen')">← Назад</button>
@@ -358,6 +352,7 @@
     </div>
 </div>
 
+<!-- МОДАЛКА КУБИКА -->
 <div class="modal-overlay" id="cubeModal">
     <div class="cube-container" id="cube">
         <div class="cube-face face-front"></div>
@@ -408,13 +403,10 @@
     const resName = document.getElementById('resName');
     const giveawayBtn = document.getElementById('giveawayBtn');
 
-    // ЗВУКИ
+    // --- ЗВУКИ ---
     let audioCtx;
     function initAudio() {
-        if (!audioCtx) {
-            // Исправлено: используем window.AudioContext
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
     }
     document.body.addEventListener('click', initAudio, { once: true });
@@ -425,7 +417,6 @@
         const gainNode = audioCtx.createGain();
         osc.connect(gainNode);
         gainNode.connect(audioCtx.destination);
-
         const now = audioCtx.currentTime;
 
         if (type === 'click') {
@@ -472,7 +463,6 @@
                 const item = ITEMS[inventory[i]];
                 if(item.rarity >= 4) slot.style.borderColor = item.color;
                 if(item.rarity >= 4) slot.style.boxShadow = `inset 0 0 15px ${item.color}40`;
-                
                 slot.onclick = () => selectItemForCraft(i);
             }
             inventoryGrid.appendChild(slot);
@@ -492,7 +482,6 @@
                 slot.onclick = null;
             }
         }
-        
         const chance = count * 22;
         chanceInfo.textContent = `Шанс успеха: ${chance}%`;
         craftBtn.disabled = count === 0;
@@ -503,10 +492,8 @@
         if (isAnimating) return;
         const itemKey = inventory[index];
         if (!itemKey) return;
-
         const freeSlotIndex = craftSlots.indexOf(null);
         if (freeSlotIndex === -1) return;
-
         playSound('click');
         craftSlots[freeSlotIndex] = itemKey;
         inventory[index] = null;
@@ -517,10 +504,8 @@
         if (isAnimating) return;
         const itemKey = craftSlots[craftIndex];
         if (!itemKey) return;
-
         const freeInvIndex = inventory.indexOf(null);
         if (freeInvIndex === -1) return;
-
         playSound('click');
         inventory[freeInvIndex] = itemKey;
         craftSlots[craftIndex] = null;
@@ -529,12 +514,12 @@
 
     buyBtn.onclick = () => {
         if (isAnimating) return;
-                
+        if (score < COST_PER_BEAR) return alert("Недостаточно FLOX!");
         const freeInvIndex = inventory.indexOf(null);
         if (freeInvIndex === -1) return alert("Инвентарь полон!");
+        playSound('click'
 
-        playSound('click');
-        score -= COST_PER_BEAR;
+            score -= COST_PER_BEAR;
         inventory[freeInvIndex] = 'teddy';
         saveProgress();
         updateUI();
@@ -542,53 +527,37 @@
 
     craftBtn.onclick = () => {
         if (isAnimating) return;
-        
         const itemsInCraft = craftSlots.filter(slot => slot !== null);
         if (itemsInCraft.length === 0) return;
-
         isAnimating = true;
         playSound('spin');
-
         const successChance = itemsInCraft.length * 22;
         const isSuccess = Math.random() * 100 < successChance;
-
         let highestRarity = 0;
         itemsInCraft.forEach(key => {
             if (ITEMS[key].rarity > highestRarity) highestRarity = ITEMS[key].rarity;
         });
-
         let droppedItemKey = null;
-        
         if (isSuccess) {
             if (highestRarity < 6) {
                 for (const key in ITEMS) {
-                    if (ITEMS[key].rarity === highestRarity + 1) {
-                        droppedItemKey = key;
-                        break;
-                    }
+                    if (ITEMS[key].rarity === highestRarity + 1) { droppedItemKey = key; break; }
                 }
             } else {
                 for (const key in ITEMS) {
-                    if (ITEMS[key].rarity === highestRarity) {
-                        droppedItemKey = key;
-                        break;
-                    }
+                    if (ITEMS[key].rarity === highestRarity) { droppedItemKey = key; break; }
                 }
             }
         }
-
         craftSlots = [null, null, null, null];
         saveProgress();
-
         animateCube(droppedItemKey);
     };
 
     function animateCube(winningItemKey) {
         cubeModal.classList.add('active');
         resultPopup.classList.remove('show');
-        
         document.querySelectorAll('.cube-face').forEach(face => face.textContent = '');
-        
         cube.style.transition = 'none';
         cube.style.transform = 'rotateX(0deg) rotateY(0deg)';
         cube.style.opacity = '1';
@@ -607,10 +576,8 @@
                     resName.textContent = item.name;
                     resName.style.color = item.color;
                     resEmoji.style.filter = `drop-shadow(0 0 30px ${item.color})`;
-
                     const freeInvIndex = inventory.indexOf(null);
                     if (freeInvIndex !== -1) inventory[freeInvIndex] = winningItemKey;
-                    
                     if (!bestDrop || item.rarity > ITEMS[bestDrop].rarity) bestDrop = winningItemKey;
                 } else {
                     playSound('lose');
@@ -619,27 +586,22 @@
                     resName.style.color = '#ff416c';
                     resEmoji.style.filter = `drop-shadow(0 0 30px #ff416c)`;
                 }
-                
                 resultPopup.classList.add('show');
                 saveProgress();
                 updateUI();
-
                 setTimeout(() => {
                     cubeModal.classList.remove('active');
                     isAnimating = false;
                 }, 2500);
-
             }, 4000);
         }, 50);
     }
 
     function updateProfileUI() {
         profileCoinCount.textContent = score;
-        
         const emojiContainer = document.getElementById('bestDropEmoji');
         const nameContainer = document.getElementById('bestDropName');
         const rarityContainer = document.getElementById('bestDropRarity');
-
         if (bestDrop) {
             emojiContainer.textContent = ITEMS[bestDrop].emoji;
             nameContainer.textContent = ITEMS[bestDrop].name;
@@ -652,14 +614,12 @@
             rarityContainer.textContent = "";
             emojiContainer.style.filter = 'none';
         }
-
         updateGiveawayButton();
     }
 
     function updateGiveawayButton() {
         const now = Date.now();
         const timePassed = now - lastGiveawayTime;
-        
         if (timePassed >= GIVEAWAY_COOLDOWN) {
             giveawayBtn.disabled = false;
             giveawayBtn.textContent = "Участвовать (Бесплатно)";
@@ -675,17 +635,13 @@
 
     function claimGiveaway() {
         if (isAnimating) return;
-        
         const now = Date.now();
         if (now - lastGiveawayTime < GIVEAWAY_COOLDOWN) return;
-
         const freeInvIndex = inventory.indexOf(null);
         if (freeInvIndex === -1) return alert("Освободи место в инвентаре для приза!");
-
         playSound('win');
         lastGiveawayTime = now;
         localStorage.setItem('flox_giveaway', lastGiveawayTime);
-
         const roll = Math.random() * 100;
         let prizeKey = 'teddy';
         if (roll > 95) prizeKey = 'hogo';
@@ -693,15 +649,11 @@
         else if (roll > 80) prizeKey = 'ice';
         else if (roll > 65) prizeKey = 'crystal';
         else if (roll > 40) prizeKey = 'velvet';
-
         inventory[freeInvIndex] = prizeKey;
-        
         if (!bestDrop || ITEMS[prizeKey].rarity > ITEMS[bestDrop].rarity) bestDrop = prizeKey;
-
         saveProgress();
         updateUI();
         updateProfileUI();
-        
         alert(`🎉 Ты выиграл: ${ITEMS[prizeKey].name} ${ITEMS[prizeKey].emoji}!`);
     }
 

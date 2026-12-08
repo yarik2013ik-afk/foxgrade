@@ -1,302 +1,178 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FLOX NFT Gifts</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap');
-        body { background-color: #0b0e14; color: #fff; font-family: 'Montserrat', sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-image: radial-gradient(circle at 50% 0%, #1e2433, #0b0e14 70%); overflow: hidden; }
-        .game-container { background: rgba(26, 31, 44, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); padding: 15px; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.8), inset 0 0 0 1px rgba(255,255,255,0.05); width: 340px; height: 600px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-        .screen { display: none; flex-direction: column; gap: 10px; height: 100%; width: 100%; }
-        .screen.active { display: flex; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; background: linear-gradient(90deg, #1f2638, #161a26); padding: 12px 18px; border-radius: 16px; font-weight: 800; font-size: 18px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 4px 15px rgba(0,0,0,0.3); flex-shrink: 0; }
-        .balance { color: #00e5ff; text-shadow: 0 0 10px rgba(0, 229, 255, 0.5); }
-        .profile-btn { background: rgba(255, 255, 255, 0.1); color: white; border: none; padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.2s; backdrop-filter: blur(5px); }
-        .profile-btn:hover { background: rgba(255, 255, 255, 0.2); }
-        .inventory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 16px; flex-shrink: 0; min-height: 160px; border: 1px solid rgba(255,255,255,0.05); }
-        .slot { background: #151a24; border-radius: 12px; aspect-ratio: 1/1; display: flex; justify-content: center; align-items: center; border: 2px solid #232a3a; cursor: pointer; transition: all 0.2s; font-size: 35px; position: relative; overflow: hidden; }
-        .slot:hover { border-color: #3b82f6; background: #1c2333; box-shadow: 0 0 15px rgba(59, 130, 246, 0.3); }
-        .craft-panel { background: rgba(26, 31, 44, 0.9); padding: 12px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); flex-shrink: 0; }
-        .craft-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-        .craft-slot { background: #10131b; border-radius: 10px; aspect-ratio: 1/1; display: flex; justify-content: center; align-items: center; border: 1px dashed #334155; cursor: pointer; font-size: 28px; transition: 0.2s; }
-        .craft-slot:hover { border-color: #00e5ff; }
-        .btn { background: #1f2638; color: white; border: none; padding: 15px; border-radius: 14px; font-size: 15px; font-weight: 800; cursor: pointer; width: 100%; transition: 0.2s; margin-top: 8px; flex-shrink: 0; text-transform: uppercase; letter-spacing: 1px; }
-        .btn:active { transform: scale(0.97); }
-        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .btn-buy { background: linear-gradient(90deg, #00b4db, #0083b0); box-shadow: 0 4px 15px rgba(0, 180, 219, 0.4); }
-        .btn-craft { background: linear-gradient(90deg, #ff416c, #ff4b2b); box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4); }
-        .chance-info { font-size: 12px; color: #00e5ff; text-align: center; margin-top: 8px; font-weight: 600; letter-spacing: 0.5px; }
-        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(11, 14, 20, 0.95); display: none; justify-content: center; align-items: center; z-index: 100; perspective: 1200px; backdrop-filter: blur(5px); }
-        .modal-overlay.active { display: flex; }
-        .cube-container { width: 140px; height: 140px; position: relative; transform-style: preserve-3d; transition: transform 4s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.5s; }
-        .cube-face { position: absolute; width: 140px; height: 140px; background: linear-gradient(135deg, #1f2638, #10131b); border: 2px solid #00e5ff; border-radius: 15px; display: flex; justify-content: center; align-items: center; backface-visibility: hidden; box-shadow: inset 0 0 40px rgba(0,229,255,0.2), 0 0 20px rgba(0, 229, 255, 0.2); font-size: 60px; }
-        .face-front { transform: rotateY(0deg) translateZ(70px); }
-        .face-back { transform: rotateY(180deg) translateZ(70px); }
-        .face-right { transform: rotateY(90deg) translateZ(70px); }
-        .face-left { transform: rotateY(-90deg) translateZ(70px); }
-        .face-top { transform: rotateX(90deg) translateZ(70px); }
-        .face-bottom { transform: rotateX(-90deg) translateZ(70px); }
-        .result-popup { position: absolute; bottom: 20%; display: flex; flex-direction: column; align-items: center; opacity: 0; transform: scale(0.5); transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .result-popup.show { opacity: 1; transform: scale(1); }
-        .result-emoji { font-size: 120px; filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.8)); animation: float 2s infinite ease-in-out; }
-        .result-text { font-size: 28px; font-weight: 800; color: #fff; margin-top: 15px; text-shadow: 0 4px 15px rgba(0,0,0,0.8); text-transform: uppercase; letter-spacing: 2px; }
-        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
-        .profile-header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; flex-shrink: 0; }
-        .back-btn { background: #1f2638; border: none; color: white; padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 800; font-size: 16px; }
-        .profile-card { background: linear-gradient(135deg, #1f2638, #161a26); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.05); text-align: center; margin-bottom: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
-        .best-emoji { font-size: 70px; margin-bottom: 5px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.3)); }
-        .best-name { font-size: 20px; font-weight: 800; color: #fff; }
-        .best-rarity { font-size: 12px; color: #aaa; text-transform: uppercase; letter-spacing: 2px; margin-top: 5px; font-weight: 600;}
-        .giveaway-section { background: linear-gradient(135deg, #1f1a11, #16120b); padding: 15px; border-radius: 20px; border: 1px solid #ffd700; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 0 30px rgba(255, 215, 0, 0.1); margin-bottom: 10px;}
-        .giveaway-title { color: #ffd700; font-weight: 800; margin-bottom: 10px; text-shadow: 0 0 15px rgba(255,215,0,0.6); text-transform: uppercase; letter-spacing: 1px;}
-        .giveaway-visual { display: flex; justify-content: center; gap: 5px; flex-wrap: wrap; margin-bottom: 15px; opacity: 0.8; }
-        .giveaway-visual span { font-size: 35px; animation: float 3s infinite ease-in-out; }
-        .btn-giveaway { background: linear-gradient(90deg, #ffd700, #ff8c00); color: #000; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4); }
-        .btn-bonus { background: linear-gradient(90deg, #00ff88, #00b4db); box-shadow: 0 4px 15px rgba(0, 255, 136, 0.4); color: #000; }
-        .btn-new-giveaway { background: linear-gradient(90deg, #ff00ff, #b500ff); box-shadow: 0 4px 15px rgba(255, 0, 255, 0.4); }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<title>NEXO — Your AI Friend</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d18;color:#eef3ff;font-family:Arial,sans-serif}
+.app{max-width:650px;margin:auto;height:100dvh;display:flex;flex-direction:column;background:#0d1423}
+header{padding:18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #202b40}
+.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#2479ff,#713bff);display:grid;place-items:center;font-size:25px}
+.brand{flex:1}
+.brand h2{margin:0;font-size:21px;letter-spacing:2px}
+.status{color:#55d99b;font-size:12px;margin-top:5px}
+button{cursor:pointer;border:0;color:white}
+.headbtn{background:#1b2940;padding:10px;border-radius:12px}
+.welcome{text-align:center;padding:25px 15px 15px}
+.avatar{width:76px;height:76px;margin:auto;border-radius:25px;background:linear-gradient(135deg,#246bff,#783bff);display:grid;place-items:center;font-size:38px;box-shadow:0 0 35px #2858bd55}
+.welcome h2{margin:13px 0 5px}
+.welcome p{color:#8594ae;font-size:13px}
+.chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;padding:13px 15px;border-radius:17px;line-height:1.5;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai{background:#19263c;border:1px solid #263957;align-self:flex-start;border-bottom-left-radius:5px}
+.user{background:linear-gradient(135deg,#2366d8,#5540bb);align-self:flex-end;border-bottom-right-radius:5px}
+.time{font-size:10px;color:#8594ae;margin-top:5px}
+.inputarea{padding:12px;border-top:1px solid #202b40;background:#101a2b}
+.inputrow{display:flex;gap:8px}
+input{min-width:0;flex:1;background:#1a263b;border:1px solid #30415d;border-radius:15px;padding:14px;color:white;font-size:15px;outline:none}
+.send{width:49px;border-radius:15px;background:#3479ff;font-size:21px}
+.send:active{transform:scale(.94)}
+.note{text-align:center;color:#64738d;font-size:10px;margin-top:9px}
+.panel{padding:16px;border-top:1px solid #26344c;background:#111b2d;display:none}
+.panel h3{margin:0 0 14px}
+.panel label{display:block;color:#aab8d0;font-size:12px;margin:12px 0 6px}
+.panel select,.panel input{width:100%;padding:12px;background:#1a263b;color:white;border:1px solid #30415d;border-radius:10px}
+.action{background:#253958;padding:12px;border-radius:10px;margin-top:10px;width:100%}
+</style>
 </head>
 <body>
+<div class="app">
+<header>
+ <div class="logo">✦</div>
+ <div class="brand">
+  <h2>NEXO</h2>
+  <div class="status">● Личный ИИ · DEMO</div>
+ </div>
+ <button class="headbtn" onclick="toggleSettings()">⚙️</button>
+ <button class="headbtn" onclick="clearChat()">🗑️</button>
+</header>
 
-    <div class="game-container">
-        <div class="screen active" id="mainScreen">
-            <div class="top-bar">
-                <span>Баланс: <span class="balance" id="coinCount">500</span> FLOX 💠</span>
-                <button class="profile-btn" onclick="switchScreen('profileScreen')">👤 Профиль</button>
-            </div>
-            <div class="inventory-grid" id="inventoryGrid"></div>
-            <div class="craft-panel">
-                <div style="font-size: 12px; color: #aaa; text-align: center; margin-bottom: 5px;">Клади от 1 до 4 подарков в крафт</div>
-                <div class="craft-slots" id="craftSlots">
-                    <div class="craft-slot" id="cs-0"></div>
-                    <div class="craft-slot" id="cs-1"></div>
-                    <div class="craft-slot" id="cs-2"></div>
-                    <div class="craft-slot" id="cs-3"></div>
-                </div>
-                <div class="chance-info" id="chanceInfo">Шанс: 0%</div>
-            </div>
-            <button class="btn btn-buy" id="buyBtn">Купить Тедди (10 FLOX 💠)</button>
-            <button class="btn btn-craft" id="craftBtn" disabled>Крафтить</button>
-        </div>
-        <div class="screen" id="profileScreen">
-            <div class="profile-header">
-                <button class="back-btn" onclick="switchScreen('mainScreen')">← Назад</button>
-                <h2 style="margin: 0; font-size: 18px;">Твой Профиль</h2>
-            </div>
-            <div class="profile-card">
-                <div style="font-size: 14px; color: #aaa; margin-bottom: 10px;">Баланс</div>
-                <div style="font-size: 28px; color: #00e5ff; font-weight: 800; margin-bottom: 15px; text-shadow: 0 0 10px rgba(0,229,255,0.5);">
-                    <span id="profileCoinCount">500</span> FLOX 💠
-                </div>
-                <div style="font-size: 14px; color: #aaa; margin-bottom: 5px;">Лучший дроп:</div>
-                <div class="best-emoji" id="bestDropEmoji">🤷‍♂️</div>
-                <div class="best-name" id="bestDropName">Пока ничего нет</div>
-                <div class="best-rarity" id="bestDropRarity"></div>
-            </div>
-            <button class="btn btn-bonus" id="bonusBtn" onclick="claimBonus()">🎁 Забрать бонус (100 FLOX)</button>
-            <div class="giveaway-section">
-                <div>
-                    <div class="giveaway-title">🎁 РОЗЫГРЫШ (СТАРЫЙ) 🎁</div>
-                    <div class="giveaway-visual">
-                        <span>🧸</span><span>🌹</span><span>💍</span><span>🍦</span><span>🏈</span><span>🍲</span>
-                    </div>
-                </div>
-                <button class="btn btn-giveaway" id="giveawayBtn" onclick="claimGiveaway()">Участвовать (5 мин)</button>
-                <button class="btn btn-new-giveaway" id="newGiveawayBtn" onclick="claimNewGiveaway()" style="display:none;">🎁 Новый Розыгрыш (1 раз)</button>
-            </div>
-        </div>
-    </div>
-    <div class="modal-overlay" id="cubeModal">
-        <div class="cube-container" id="cube">
-            <div class="cube-face face-front"></div>
-            <div class="cube-face face-back"></div>
-            <div class="cube-face face-right"></div>
-            <div class="cube-face face-left"></div>
-            <div class="cube-face face-top"></div>
-            <div class="cube-face face-bottom"></div>
-        </div>
-        <div class="result-popup" id="resultPopup">
-            <div class="result-emoji" id="resEmoji"></div>
-            <div class="result-text" id="resName"></div>
-        </div>
-    </div>
+<div class="welcome">
+ <div class="avatar">🤖</div>
+ <h2>Привет, я NEXO!</h2>
+ <p>Твой будущий личный искусственный интеллект.</p>
+</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="panel" id="settings">
+ <h3>⚙️ Настройки NEXO</h3>
+ <label>Имя помощника</label>
+ <input id="botname" value="NEXO" onchange="saveSettings()">
+ <label>Характер</label>
+ <select id="personality" onchange="saveSettings()">
+  <option>Дружелюбный</option>
+  <option>С юмором</option>
+  <option>Серьёзный</option>
+  <option>Спокойный</option>
+ </select>
+ <button class="action" onclick="clearChat()">Очистить историю</button>
+ <p style="color:#8190a8;font-size:11px">Настройки сохраняются на этом устройстве.</p>
+</div>
+
+<div class="inputarea">
+ <div class="inputrow">
+  <input id="message" placeholder="Напиши NEXO..." autocomplete="off">
+  <button class="send" onclick="sendMessage()">➤</button>
+ </div>
+ <div class="note">NEXO 0.1 · Демонстрационная версия</div>
+</div>
+</div>
+
 <script>
-    const ITEMS = {
-        teddy: { name: "Тедди", emoji: "🧸", rarity: 1, rarityName: "Обычный", color: "#aaa" },
-        velvet: { name: "Бархат", emoji: "🌹", rarity: 2, rarityName: "Необычный", color: "#00ff88" },
-        crystal: { name: "Кристалл", emoji: "💍", rarity: 3, rarityName: "Редкий", color: "#00e5ff" },
-        ice: { name: "Айс", emoji: "🍦", rarity: 4, rarityName: "Эпический", color: "#b500ff" },
-        champ: { name: "Чемпион", emoji: "🏈", rarity: 5, rarityName: "Легендарный", color: "#ffd700" },
-        hogo: { name: "Хого", emoji: "🍲", rarity: 6, rarityName: "Мифический", color: "#ff0000" },
-        pepe: { name: "Плюшевый Пепе", emoji: "🐸", rarity: 7, rarityName: "Эксклюзивный", color: "#00ff00" },
-        scared: { name: "Испуганный Кот", emoji: "😱", rarity: 8, rarityName: "Коллекционный", color: "#ff00ff" },
-        mask: { name: "Золотая Маска", emoji: "🎭", rarity: 9, rarityName: "Уникальный", color: "#ffd700" },
-        ramen: { name: "Лапша", emoji: "🍜", rarity: 10, rarityName: "Премиум", color: "#ff8c00" },
-        lollipop: { name: "Леденец", emoji: "🍭", rarity: 11, rarityName: "Экзотический", color: "#ff69b4" },
-        liberty: { name: "Статуя Свободы", emoji: "🗽", rarity: 12, rarityName: "Легенда", color: "#00ffff" },
-        // НОВЫЕ NFT (по мотивам реальных дорогих подарков 2026)
-        cap: { name: "Кепка Дурова", emoji: "🧢", rarity: 13, rarityName: "Королевский", color: "#ffd700" },
-        glasses: { name: "Очки Дурова", emoji: "👓", rarity: 14, rarityName: "Императорский", color: "#00ffff" },
-        shard: { name: "Астральный Осколок", emoji: "💎", rarity: 15, rarityName: "Божественный", color: "#ff00ff" },
-        snoop: { name: "Снуп Догг", emoji: "🐕", rarity: 16, rarityName: "Культовый", color: "#00ff00" },
-        peach: { name: "Драгоценный Персик", emoji: "🍑", rarity: 17, rarityName: "Небесный", color: "#ff8c00" },
-        crown: { name: "Корона", emoji: "👑", rarity: 18, rarityName: "Абсолютный", color: "#ffffff" }
-    };
-    const COST_PER_BEAR = 10;
-    const START_SCORE = 500;
-    const GIVEAWAY_COOLDOWN = 5 * 60 * 1000;
-    const BONUS_COOLDOWN = 24 * 60 * 60 * 1000;
-    let score = parseInt(localStorage.getItem('flox_score')) || START_SCORE;
-    let inventory = JSON.parse(localStorage.getItem('flox_inv')) || [null, null, null, null, null, null, null, null];
-    let bestDrop = localStorage.getItem('flox_best') || null;
-    let lastGiveawayTime = parseInt(localStorage.getItem('flox_giveaway')) || 0;
-    let lastBonusTime = parseInt(localStorage.getItem('flox_bonus')) || 0;
-    let newGiveawayUsed = localStorage.getItem('flox_new_giveaway_used') === 'true';
-    let craftSlots = [null, null, null, null];
-    let isAnimating = false;
-    const coinCount = document.getElementById('coinCount');
-    const profileCoinCount = document.getElementById('profileCoinCount');
-    const inventoryGrid = document.getElementById('inventoryGrid');
-    const craftBtn = document.getElementById('craftBtn');
-    const buyBtn = document.getElementById('buyBtn');
-    const chanceInfo = document.getElementById('chanceInfo');
-    const cubeModal = document.getElementById('cubeModal');
-    const cube = document.getElementById('cube');
-    const resultPopup = document.getElementById('resultPopup');
-    const resEmoji = document.getElementById('resEmoji');
-    const resName = document.getElementById('resName');
-    const giveawayBtn = document.getElementById('giveawayBtn');
-    const bonusBtn = document.getElementById('bonusBtn');
-    const newGiveawayBtn = document.getElementById('newGiveawayBtn');
-    let audioCtx;
-    function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === 'suspended') audioCtx.resume(); }
-    document.body.addEventListener('click', initAudio, { once: true });
-    function playSound(type) {
-        if (!audioCtx) return;
-        const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain(); osc.connect(gainNode); gainNode.connect(audioCtx.destination); const now = audioCtx.currentTime;
-        if (type === 'click') { osc.type = 'sine'; osc.frequency.setValueAtTime(600, now); gainNode.gain.setValueAtTime(0.1, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.08); osc.start(now); osc.stop(now + 0.08); }
-        else if (type === 'spin') { osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now); osc.frequency.linearRampToValueAtTime(800, now + 0.8); gainNode.gain.setValueAtTime(0.05, now); gainNode.gain.linearRampToValueAtTime(0, now + 0.8); osc.start(now); osc.stop(now + 0.8); }
-        else if (type === 'win') { osc.type = 'square'; osc.frequency.setValueAtTime(400, now); osc.frequency.setValueAtTime(600, now + 0.1); osc.frequency.setValueAtTime(900, now + 0.2); gainNode.gain.setValueAtTime(0.08, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5); osc.start(now); osc.stop(now + 0.5); }
-        else if (type === 'lose') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, now); osc.frequency.linearRampToValueAtTime(50, now + 0.4); gainNode.gain.setValueAtTime(0.08, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.4); osc.start(now); osc.stop(now + 0.4); }
-    }
-    function switchScreen(screenId) { playSound('click'); document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(screenId).classList.add('active'); if (screenId === 'profileScreen') updateProfileUI(); }
-    function renderInventory() {
-        inventoryGrid.innerHTML = '';
-        for (let i = 0; i < 8; i++) {
-            const slot = document.createElement('div'); slot.className = 'slot';
-            if (inventory[i]) {
-                slot.textContent = ITEMS[inventory[i]].emoji; const item = ITEMS[inventory[i]];
-                if(item.rarity >= 4) slot.style.borderColor = item.color;
-                if(item.rarity >= 4) slot.style.boxShadow = `inset 0 0 15px ${item.color}40`;
-                slot.onclick = () => selectItemForCraft(i);
-            }
-            inventoryGrid.appendChild(slot);
-        }
-    }
-    function renderCraftSlots() {
-        let count = 0;
-        for (let i = 0; i < 4; i++) {
-            const slot = document.getElementById(`cs-${i}`); slot.innerHTML = '';
-            if (craftSlots[i]) { slot.textContent = ITEMS[craftSlots[i]].emoji; slot.onclick = () => removeFromCraft(i); count++; } else { slot.onclick = null; }
-        }
-        const chance = count * 22; chanceInfo.textContent = `Шанс успеха: ${chance}%`; craftBtn.disabled = count === 0; craftBtn.textContent = `Крафтить (${chance}%)`;
-    }
-    function selectItemForCraft(index) {
-        if (isAnimating) return; const itemKey = inventory[index]; if (!itemKey) return; const freeSlotIndex = craftSlots.indexOf(null); if (freeSlotIndex === -1) return;
-        playSound('click'); craftSlots[freeSlotIndex] = itemKey; inventory[index] = null; updateUI();
-    }
-    function removeFromCraft(craftIndex) {
-        if (isAnimating) return; const itemKey = craftSlots[craftIndex]; if (!itemKey) return; const freeInvIndex = inventory.indexOf(null); if (freeInvIndex === -1) return;
-        playSound('click'); inventory[freeInvIndex] = itemKey; craftSlots[craftIndex] = null; updateUI();
-    }
-    buyBtn.onclick = () => {
-        if (isAnimating) return; if (score < COST_PER_BEAR) return alert("Недостаточно FLOX!"); const freeInvIndex = inventory.indexOf(null); if (freeInvIndex === -1) return alert("Инвентарь полон!");
-        playSound('click'); score -= COST_PER_BEAR; inventory[freeInvIndex] = 'teddy'; saveProgress(); updateUI();
-    };
-    craftBtn.onclick = () => {
-        if (isAnimating) return; const itemsInCraft = craftSlots.filter(slot => slot !== null); if (itemsInCraft.length === 0) return;
-        isAnimating = true; playSound('spin'); const successChance = itemsInCraft.length * 22; const isSuccess = Math.random() * 100 < successChance;
-        let highestRarity = 0; itemsInCraft.forEach(key => { if (ITEMS[key].rarity > highestRarity) highestRarity = ITEMS[key].rarity; });
-        let droppedItemKey = null;
-        if (isSuccess) {
-            if (highestRarity < 18) { for (const key in ITEMS) { if (ITEMS[key].rarity === highestRarity + 1) { droppedItemKey = key; break; } } }
-            else { for (const key in ITEMS) { if (ITEMS[key].rarity === highestRarity) { droppedItemKey = key; break; } } }
-        }
-        const craftItems = [...itemsInCraft]; // Сохраняем для кубика
-        craftSlots = [null, null, null, null]; saveProgress(); animateCube(droppedItemKey, craftItems);
-    };
-    function animateCube(winningItemKey, craftItems) {
-        cubeModal.classList.add('active'); resultPopup.classList.remove('show'); 
-        const faces = document.querySelectorAll('.cube-face');
-        // Показываем на гранях предметы из крафта
-        faces.forEach((face, index) => {
-            if (craftItems[index]) face.textContent = ITEMS[craftItems[index]].emoji;
-            else face.textContent = '🎲';
-        });
-        cube.style.transition = 'none'; cube.style.transform = 'rotateX(0deg) rotateY(0deg)'; cube.style.opacity = '1';
-        setTimeout(() => {
-            cube.style.transition = 'transform 4s cubic-bezier(0.1, 0.8, 0.2, 1)'; const randomX = 1440 + Math.floor(Math.random() * 720); const randomY = 1440 + Math.floor(Math.random() * 720); cube.style.transform = `rotateX(${randomX}deg) rotateY(${randomY}deg)`;
-            setTimeout(() => {
-                if (winningItemKey) {
-                    playSound('win'); const item = ITEMS[winningItemKey]; resEmoji.textContent = item.emoji; resName.textContent = item.name; resName.style.color = item.color; resEmoji.style.filter = `drop-shadow(0 0 30px ${item.color})`;
-                    const freeInvIndex = inventory.indexOf(null); if (freeInvIndex !== -1) inventory[freeInvIndex] = winningItemKey; if (!bestDrop || item.rarity > ITEMS[bestDrop].rarity) bestDrop = winningItemKey;
-                } else {
-                    playSound('lose'); resEmoji.textContent = '💔'; resName.textContent = 'Провал...'; resName.style.color = '#ff416c'; resEmoji.style.filter = `drop-shadow(0 0 30px #ff416c)`;
-                }
-                resultPopup.classList.add('show'); saveProgress(); updateUI();
-                setTimeout(() => { cubeModal.classList.remove('active'); isAnimating = false; }, 2500);
-            }, 4000);
-        }, 50);
-    }
-    function updateProfileUI() {
-        profileCoinCount.textContent = score; const emojiContainer = document.getElementById('bestDropEmoji'); const nameContainer = document.getElementById('bestDropName'); const rarityContainer = document.getElementById('bestDropRarity');
-        if (bestDrop) {
-            emojiContainer.textContent = ITEMS[bestDrop].emoji; nameContainer.textContent = ITEMS[bestDrop].name; rarityContainer.textContent = ITEMS[bestDrop].rarityName; rarityContainer.style.color = ITEMS[bestDrop].color; emojiContainer.style.filter = `drop-shadow(0 0 20px ${ITEMS[bestDrop].color})`;
-        } else {
-            emojiContainer.textContent = '🤷‍♂️'; nameContainer.textContent = "Пока ничего нет"; rarityContainer.textContent = ""; emojiContainer.style.filter = 'none';
-        }
-        updateGiveawayButton();
-        updateBonusButton();
-        updateNewGiveawayButton();
-    }
-    function updateGiveawayButton() {
-        const now = Date.now(); const timePassed = now - lastGiveawayTime;
-        if (timePassed >= GIVEAWAY_COOLDOWN) { giveawayBtn.disabled = false; giveawayBtn.textContent = "Участвовать (5 мин)"; }
-        else { giveawayBtn.disabled = true; const timeLeft = Math.ceil((GIVEAWAY_COOLDOWN - timePassed) / 1000); const minutes = Math.floor(timeLeft/60); const seconds = timeLeft%60; giveawayBtn.textContent = `Ждать: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`; setTimeout(updateGiveawayButton, 1000); }
-    }
-    function claimGiveaway() {
-        if (isAnimating) return; const now = Date.now(); if (now - lastGiveawayTime < GIVEAWAY_COOLDOWN) return; const freeInvIndex = inventory.indexOf(null); if (freeInvIndex === -1) return alert("Освободи место в инвентаре для приза!");
-        playSound('win'); lastGiveawayTime = now; localStorage.setItem('flox_giveaway', lastGiveawayTime); 
-        const oldNfts = ['teddy', 'velvet', 'crystal', 'ice', 'champ', 'hogo'];
-        const prizeKey = oldNfts[Math.floor(Math.random() * oldNfts.length)];
-        inventory[freeInvIndex] = prizeKey; if (!bestDrop || ITEMS[prizeKey].rarity > ITEMS[bestDrop].rarity) bestDrop = prizeKey;
-        saveProgress(); updateUI(); updateProfileUI(); alert(`🎉 Ты выиграл: ${ITEMS[prizeKey].name} ${ITEMS[prizeKey].emoji}!`);
-    }
-    function updateNewGiveawayButton() {
-        if (newGiveawayUsed) { newGiveawayBtn.style.display = 'none'; } else { newGiveawayBtn.style.display = 'block'; newGiveawayBtn.disabled = false; newGiveawayBtn.textContent = "🎁 Новый Розыгрыш (1 раз)"; }
-    }
-    function claimNewGiveaway() {
-        if (isAnimating || newGiveawayUsed) return; const freeInvIndex = inventory.indexOf(null); if (freeInvIndex === -1) return alert("Освободи место в инвентаре для приза!");
-        playSound('win'); newGiveawayUsed = true; localStorage.setItem('flox_new_giveaway_used', 'true');
-        const newNfts = ['cap', 'glasses', 'shard', 'snoop', 'peach', 'crown'];
-        const prizeKey = newNfts[Math.floor(Math.random() * newNfts.length)];
-        inventory[freeInvIndex] = prizeKey; if (!bestDrop || ITEMS[prizeKey].rarity > ITEMS[bestDrop].rarity) bestDrop = prizeKey;
-        saveProgress(); updateUI(); updateProfileUI(); alert(`🎉 Ты выиграл: ${ITEMS[prizeKey].name} ${ITEMS[prizeKey].emoji}!`);
-    }
-    function updateBonusButton() {
-        const now = Date.now(); const timePassed = now - lastBonusTime;
-        if (timePassed >= BONUS_COOLDOWN) { bonusBtn.disabled = false; bonusBtn.textContent = "🎁 Забрать бонус (100 FLOX)"; }
-        else { bonusBtn.disabled = true; const timeLeft = Math.ceil((BONUS_COOLDOWN - timePassed) / 1000); bonusBtn.textContent = `Ждать: ${Math.floor(timeLeft/3600)}ч ${Math.floor((timeLeft%3600)/60)}м`; setTimeout(updateBonusButton, 60000); }
-    }
-    function claimBonus() {
-        if (isAnimating) return; const now = Date.now(); if (now - lastBonusTime < BONUS_COOLDOWN) return;
-        playSound('win'); lastBonusTime = now; localStorage.setItem('flox_bonus', lastBonusTime); score += 100; saveProgress(); updateUI(); updateProfileUI(); alert("🎁 Ты получил 100 FLOX!");
-    }
-    function saveProgress() { localStorage.setItem('flox_score', score); localStorage.setItem('flox_inv', JSON.stringify(inventory)); if (bestDrop) localStorage.setItem('flox_best', bestDrop); }
-    function updateUI() { coinCount.textContent = score; renderInventory(); renderCraftSlots(); buyBtn.disabled = score < COST_PER_BEAR || inventory.indexOf(null) === -1; }
-    updateUI();
+const chat=document.getElementById('chat');
+const field=document.getElementById('message');
+
+let history=JSON.parse(localStorage.getItem('nexo_history')||'[]');
+
+function save(){
+ localStorage.setItem('nexo_history',JSON.stringify(history));
+}
+
+function render(){
+ chat.innerHTML='';
+ history.forEach(m=>{
+  const el=document.createElement('div');
+  el.className='msg '+(m.role==='user'?'user':'ai');
+  el.textContent=m.text;
+  chat.appendChild(el);
+ });
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function add(role,text){
+ history.push({role,text});
+ save();
+ render();
+}
+
+function answer(text){
+ const t=text.toLowerCase();
+ const personality=document.getElementById('personality').value;
+
+ if(/привет|здравствуй|хай|ку\b/.test(t))
+  return 'Привет! 😁 Рад тебя видеть. Что нового?';
+ if(/как дела|как ты/.test(t))
+  return 'У меня всё отлично! Готов пообщаться. А у тебя как дела?';
+ if(/кто ты|твоё имя|тебя зовут/.test(t))
+  return 'Я NEXO — твой будущий личный ИИ-друг! 🤖';
+ if(/пока|до свидания/.test(t))
+  return 'До встречи! Не пропадай 😁';
+ if(/спасибо/.test(t))
+  return 'Всегда пожалуйста! ❤️';
+ if(/робот|искусствен/.test(t))
+  return 'Робототехника — очень интересная тема! Когда-нибудь у меня тоже может появиться физическое тело.';
+ if(/грустно|плохо|обидно/.test(t))
+  return 'Эй, не держи всё в себе. Можешь рассказать, что случилось. Я постараюсь поддержать тебя.';
+ if(personality==='С юмором')
+  return 'ХАХА, интересная тема 😂 Расскажи подробнее, мне есть что обсудить!';
+ if(personality==='Серьёзный')
+  return 'Понял тебя. Давай рассмотрим эту тему подробнее.';
+ if(personality==='Спокойный')
+  return 'Я тебя слушаю. Можем спокойно всё обсудить.';
+ return 'Интересно! Расскажи мне об этом побольше. Я пока учусь быть твоим помощником. 😊';
+}
+
+function sendMessage(){
+ const text=field.value.trim();
+ if(!text)return;
+ add('user',text);
+ field.value='';
+ setTimeout(()=>add('ai',answer(text)),350);
+}
+
+field.addEventListener('keydown',e=>{
+ if(e.key==='Enter')sendMessage();
+});
+
+function clearChat(){
+ if(!confirm('Удалить всю историю переписки?'))return;
+ history=[];
+ save();
+ render();
+}
+
+function toggleSettings(){
+ const p=document.getElementById('settings');
+ p.style.display=p.style.display==='block'?'none':'block';
+}
+
+function saveSettings(){
+ localStorage.setItem('nexo_name',document.getElementById('botname').value);
+ localStorage.setItem('nexo_personality',document.getElementById('personality').value);
+}
+
+document.getElementById('botname').value=localStorage.getItem('nexo_name')||'NEXO';
+document.getElementById('personality').value=localStorage.getItem('nexo_personality')||'Дружелюбный';
+
+if(history.length===0){
+ history=[{role:'ai',text:'Привет! Я NEXO 🤖 Рад знакомству! Пока я работаю в демонстрационном режиме. Но мы постепенно добавим настоящий ИИ, память и голос.'}];
+ save();
+}
+render();
 </script>
 </body>
 </html>
